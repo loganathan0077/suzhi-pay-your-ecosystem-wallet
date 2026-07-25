@@ -79,14 +79,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Suzhi Pay — SZT Wallet for the Suzhi Ecosystem" },
+      { title: "Suzhi Pay — SUZHI Wallet for the Suzhi Ecosystem" },
       {
         name: "description",
         content:
-          "Suzhi Pay is the closed-loop payment app of the Suzhi Ecosystem. Scan, send and receive Suzhi Token (SZT) instantly.",
+          "Suzhi Pay is the closed-loop payment app of the Suzhi Ecosystem. Scan, send and receive Suzhi Token (SUZHI) instantly.",
       },
       { name: "author", content: "Suzhi Ecosystem" },
-      { property: "og:title", content: "Suzhi Pay — SZT Wallet" },
+      { property: "og:title", content: "Suzhi Pay — SUZHI Wallet" },
       {
         property: "og:description",
         content: "Instant QR payments in Suzhi Token. Blockchain stays invisible.",

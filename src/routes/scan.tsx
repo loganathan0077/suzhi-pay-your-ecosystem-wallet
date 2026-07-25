@@ -9,10 +9,10 @@ export const Route = createFileRoute("/scan")({
       { title: "Scan & Pay — Suzhi Pay" },
       {
         name: "description",
-        content: "Scan any Suzhi QR code to pay a merchant or person instantly in SZT.",
+        content: "Scan any Suzhi QR code to pay a merchant or person instantly in SUZHI.",
       },
       { property: "og:title", content: "Scan & Pay — Suzhi Pay" },
-      { property: "og:description", content: "Point, scan, confirm. SZT payments in seconds." },
+      { property: "og:description", content: "Point, scan, confirm. SUZHI payments in seconds." },
     ],
   }),
   component: ScanPage,

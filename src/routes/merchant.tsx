@@ -12,7 +12,7 @@ export const Route = createFileRoute("/merchant")({
         content: "Static and dynamic QR, daily sales, settlements and refunds for Suzhi businesses.",
       },
       { property: "og:title", content: "Merchant Wallet — Suzhi Pay" },
-      { property: "og:description", content: "Accept SZT and track sales in real time." },
+      { property: "og:description", content: "Accept SUZHI and track sales in real time." },
     ],
   }),
   component: MerchantPage,
@@ -32,10 +32,10 @@ function MerchantPage() {
       </header>
 
       <div className="grid grid-cols-2 gap-3">
-        <Stat label="Today's sales" value={`${formatSzt(merchant.todaySales)} SZT`} highlight />
+        <Stat label="Today's sales" value={`${formatSzt(merchant.todaySales)} SUZHI`} highlight />
         <Stat label="Payments" value={String(merchant.todayCount)} />
-        <Stat label="Settled" value={`${formatSzt(merchant.settlement)} SZT`} />
-        <Stat label="Refunds" value={`${formatSzt(merchant.refunds)} SZT`} />
+        <Stat label="Settled" value={`${formatSzt(merchant.settlement)} SUZHI`} />
+        <Stat label="Refunds" value={`${formatSzt(merchant.refunds)} SUZHI`} />
       </div>
 
       <section className="rounded-3xl border border-border/60 bg-card p-5">
@@ -65,7 +65,7 @@ function MerchantPage() {
           inputMode="decimal"
           value={dynamicAmount}
           onChange={(e) => setDynamicAmount(e.target.value.replace(/[^0-9.]/g, ""))}
-          placeholder="Bill amount in SZT"
+          placeholder="Bill amount in SUZHI"
           className="mt-4 w-full rounded-2xl border border-border bg-background/50 px-4 py-3 text-center text-sm outline-none focus:border-primary"
         />
       </section>

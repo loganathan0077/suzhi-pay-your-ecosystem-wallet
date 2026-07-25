@@ -68,7 +68,7 @@ function ProfilePage() {
         <Toggle
           icon={Bell}
           label="Payment notifications"
-          hint="Instant alerts for SZT in and out"
+          hint="Instant alerts for SUZHI in and out"
           on={notifications}
           onChange={setNotifications}
         />
@@ -94,7 +94,7 @@ function ProfilePage() {
       </section>
 
       <p className="pb-2 text-center text-[11px] text-muted-foreground">
-        Suzhi Pay · SZT settles on the Sui network. Closed-loop ecosystem use only.
+        Suzhi Pay · SUZHI settles on the Sui network. Closed-loop ecosystem use only.
       </p>
     </div>
   );

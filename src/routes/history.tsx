@@ -9,10 +9,10 @@ export const Route = createFileRoute("/history")({
       { title: "Transaction History — Suzhi Pay" },
       {
         name: "description",
-        content: "Every SZT payment, salary, refund and donation across the Suzhi Ecosystem.",
+        content: "Every SUZHI payment, salary, refund and donation across the Suzhi Ecosystem.",
       },
       { property: "og:title", content: "Transaction History — Suzhi Pay" },
-      { property: "og:description", content: "Search and filter your SZT wallet activity." },
+      { property: "og:description", content: "Search and filter your SUZHI wallet activity." },
     ],
   }),
   component: HistoryPage,
@@ -49,7 +49,7 @@ function HistoryPage() {
       <div className="jade-panel rounded-3xl border border-border/60 p-4">
         <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Spent this month</p>
         <p className="mt-1 font-display text-2xl font-semibold">
-          {formatSzt(spent)} <span className="text-sm gold-text">SZT</span>
+          {formatSzt(spent)} <span className="text-sm gold-text">SUZHI</span>
         </p>
       </div>
 

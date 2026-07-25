@@ -15,16 +15,16 @@ import { currentUser, transactions, formatSzt } from "@/lib/suzhi-data";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Suzhi Pay — Your SZT Wallet" },
+      { title: "Suzhi Pay — Your SUZHI Wallet" },
       {
         name: "description",
         content:
-          "Check your Suzhi Token balance, scan and pay, send or request SZT across the Suzhi Ecosystem.",
+          "Check your Suzhi Token balance, scan and pay, send or request SUZHI across the Suzhi Ecosystem.",
       },
-      { property: "og:title", content: "Suzhi Pay — Your SZT Wallet" },
+      { property: "og:title", content: "Suzhi Pay — Your SUZHI Wallet" },
       {
         property: "og:description",
-        content: "Balance, Scan & Pay, My QR and instant SZT transfers in one wallet.",
+        content: "Balance, Scan & Pay, My QR and instant SUZHI transfers in one wallet.",
       },
     ],
   }),
@@ -69,7 +69,7 @@ function Home() {
           </p>
           <p className="mt-2 font-display text-4xl font-semibold">
             {formatSzt(currentUser.balance)}
-            <span className="ml-2 align-super text-base gold-text">SZT</span>
+            <span className="ml-2 align-super text-base gold-text">SUZHI</span>
           </p>
           <button
             onClick={() => {

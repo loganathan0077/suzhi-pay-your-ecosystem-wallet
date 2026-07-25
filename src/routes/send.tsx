@@ -9,12 +9,12 @@ export const Route = createFileRoute("/send")({
   }),
   head: () => ({
     meta: [
-      { title: "Send SZT — Suzhi Pay" },
+      { title: "Send SUZHI — Suzhi Pay" },
       {
         name: "description",
         content: "Send Suzhi Token to any Suzhi ID with biometric confirmation and instant settlement.",
       },
-      { property: "og:title", content: "Send SZT — Suzhi Pay" },
+      { property: "og:title", content: "Send SUZHI — Suzhi Pay" },
       { property: "og:description", content: "Pick a contact, enter an amount, confirm. Done." },
     ],
   }),
@@ -49,11 +49,11 @@ function SendPage() {
         </span>
         <h1 className="mt-6 font-display text-2xl font-semibold">Payment successful</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {formatSzt(value)} SZT sent to {recipient.name}
+          {formatSzt(value)} SUZHI sent to {recipient.name}
         </p>
         <div className="mt-6 w-full rounded-2xl border border-border/60 bg-card p-4 text-left text-sm">
           <Row label="To" value={`${recipient.name} · ${recipient.suzhiId}`} />
-          <Row label="Amount" value={`${formatSzt(value)} SZT`} />
+          <Row label="Amount" value={`${formatSzt(value)} SUZHI`} />
           <Row label="Network fee" value="Covered by Suzhi" />
           <Row label="Reference" value="TX-9A24C7" />
           <Row label="Settled in" value="1.4 seconds" />
@@ -77,7 +77,7 @@ function SendPage() {
           <p className="mt-2 font-display text-lg font-semibold">{recipient.name}</p>
           <p className="text-xs text-muted-foreground">{recipient.suzhiId}</p>
           <p className="mt-5 font-display text-4xl font-semibold">
-            {formatSzt(value)} <span className="text-lg gold-text">SZT</span>
+            {formatSzt(value)} <span className="text-lg gold-text">SUZHI</span>
           </p>
           {note ? <p className="mt-2 text-sm text-muted-foreground">“{note}”</p> : null}
         </div>
@@ -102,7 +102,7 @@ function SendPage() {
 
   return (
     <div className="space-y-5 px-5 pt-7">
-      <h1 className="font-display text-2xl font-semibold">Send SZT</h1>
+      <h1 className="font-display text-2xl font-semibold">Send SUZHI</h1>
 
       <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
         {contacts.map((c) => (
@@ -126,10 +126,10 @@ function SendPage() {
       <div className="rounded-3xl border border-border/60 bg-card p-6 text-center">
         <p className="text-xs text-muted-foreground">To {recipient.suzhiId}</p>
         <p className="mt-3 font-display text-4xl font-semibold">
-          {amount || "0"} <span className="text-lg gold-text">SZT</span>
+          {amount || "0"} <span className="text-lg gold-text">SUZHI</span>
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
-          Balance {formatSzt(currentUser.balance)} SZT
+          Balance {formatSzt(currentUser.balance)} SUZHI
         </p>
       </div>
 

@@ -11,10 +11,10 @@ export const Route = createFileRoute("/qr")({
       { title: "My QR — Suzhi Pay" },
       {
         name: "description",
-        content: "Share your personal Suzhi QR code and Suzhi ID to receive SZT payments.",
+        content: "Share your personal Suzhi QR code and Suzhi ID to receive SUZHI payments.",
       },
       { property: "og:title", content: "My QR — Suzhi Pay" },
-      { property: "og:description", content: "Receive SZT with your personal Suzhi QR code." },
+      { property: "og:description", content: "Receive SUZHI with your personal Suzhi QR code." },
     ],
   }),
   component: MyQrPage,
@@ -40,7 +40,7 @@ function MyQrPage() {
           <p className="mt-5 font-display text-lg font-semibold">{currentUser.name}</p>
           <p className="text-sm text-muted-foreground">{currentUser.suzhiId}</p>
           {amount ? (
-            <p className="mt-2 text-sm font-semibold gold-text">Requesting {amount} SZT</p>
+            <p className="mt-2 text-sm font-semibold gold-text">Requesting {amount} SUZHI</p>
           ) : null}
         </div>
       </section>
@@ -53,7 +53,7 @@ function MyQrPage() {
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
-          placeholder="0.00 SZT"
+          placeholder="0.00 SUZHI"
           className="w-full rounded-2xl border border-border bg-card px-4 py-3 font-display text-lg outline-none focus:border-primary"
         />
         <div className="grid grid-cols-2 gap-3">
