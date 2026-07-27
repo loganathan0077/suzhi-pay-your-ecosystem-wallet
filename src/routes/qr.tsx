@@ -21,6 +21,8 @@ export const Route = createFileRoute("/qr")({
 });
 
 function MyQrPage() {
+  const { user } = useAuth();
+  const currentUser = { suzhiId: user?.suzhi_id || 'SZ-00000000', name: user?.name || 'User' };
   const [amount, setAmount] = useState("");
 
   return (

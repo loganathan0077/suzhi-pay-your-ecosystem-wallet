@@ -28,6 +28,7 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
+  const { user, logout } = useAuth();
   const [biometric, setBiometric] = useState(true);
   const [notifications, setNotifications] = useState(true);
 

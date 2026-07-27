@@ -44,6 +44,31 @@ const actions = [
 ] as const;
 
 function Home() {
+  const { user, token, isLoading: authLoading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!authLoading && !token) {
+      navigate({ to: '/login' });
+    }
+  }, [token, authLoading, navigate]);
+
+  const { data: balanceData, isLoading: balanceLoading } = useQuery({
+    queryKey: ['wallet-balance'],
+    queryFn: () => fetchApi('/wallet/balance'),
+    enabled: !!token
+  });
+
+  const { data: historyData, isLoading: historyLoading } = useQuery({
+    queryKey: ['wallet-history'],
+    queryFn: () => fetchApi('/wallet/history'),
+    enabled: !!token
+  });
+
+  if (authLoading || balanceLoading || historyLoading) {
+    return <div className="flex h-full min-h-screen items-center justify-center text-suzhi-300">Loading wallet...</div>;
+  }
+
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between px-5 pt-7">

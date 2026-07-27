@@ -3,6 +3,8 @@ import { useState } from "react";
 import { CheckCircle2, Delete, Fingerprint, ShieldCheck } from "lucide-react";
 import { formatSzt } from "@/lib/suzhi-data";
 import { useAuth } from "@/hooks/use-auth";
+import { useQuery } from "@tanstack/react-query";
+import { fetchApi } from "@/lib/api";
 // TODO: Fetch contacts from backend
 const contacts = [
   { name: "Suzhi Market", suzhiId: "SZ-20000117", initials: "SM" },
@@ -30,6 +32,13 @@ export const Route = createFileRoute("/send")({
 type Step = "amount" | "confirm" | "done";
 
 function SendPage() {
+  const { user } = useAuth();
+  const { data: balanceData } = useQuery({
+    queryKey: ['wallet-balance'],
+    queryFn: () => fetchApi('/wallet/balance'),
+    enabled: !!user
+  });
+  const currentUser = { balance: balanceData?.balance || 0 };
   const { to } = Route.useSearch();
   const navigate = useNavigate();
   const initial = contacts.find((c) => c.suzhiId === to) ?? contacts[0];

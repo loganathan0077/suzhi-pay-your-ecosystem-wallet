@@ -23,8 +23,15 @@ export const Route = createFileRoute("/history")({
 const filters = ["All", "Sent", "Received"] as const;
 
 function HistoryPage() {
+  const { data: historyData, isLoading } = useQuery({
+    queryKey: ['wallet-history'],
+    queryFn: () => fetchApi('/wallet/history')
+  });
+  const transactions = historyData?.transactions || [];
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [query, setQuery] = useState("");
+
+  if (isLoading) return <div className="p-4 text-center text-suzhi-300">Loading history...</div>;
 
   const list = transactions.filter((tx) => {
     const matchFilter =
