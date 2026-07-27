@@ -1,7 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Image, ScanLine, Zap } from "lucide-react";
-import { contacts } from "@/lib/suzhi-data";
+// TODO: Fetch contacts from backend
+const contacts = [
+  { name: "Suzhi Market", suzhiId: "SZ-20000117", initials: "SM" },
+  { name: "Priya Nair", suzhiId: "SZ-10004821", initials: "PN" },
+];
 
 export const Route = createFileRoute("/scan")({
   head: () => ({

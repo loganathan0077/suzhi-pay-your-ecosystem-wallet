@@ -1,7 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { QrCode } from "@/components/suzhi/QrCode";
-import { merchant, formatSzt } from "@/lib/suzhi-data";
+import { formatSzt } from "@/lib/suzhi-data";
+// TODO: Fetch merchant dashboard data from backend
+const merchant = {
+  name: "Suzhi Market · Anna Nagar",
+  suzhiId: "SZ-20000117",
+  todaySales: 0,
+  todayCount: 0,
+  settlement: 0,
+  refunds: 0,
+  hourly: [],
+  recent: [],
+};
 
 export const Route = createFileRoute("/merchant")({
   head: () => ({

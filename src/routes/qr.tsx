@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Copy, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { QrCode } from "@/components/suzhi/QrCode";
-import { currentUser } from "@/lib/suzhi-data";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/qr")({
   head: () => ({

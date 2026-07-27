@@ -1,7 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { CheckCircle2, Delete, Fingerprint, ShieldCheck } from "lucide-react";
-import { contacts, currentUser, formatSzt } from "@/lib/suzhi-data";
+import { formatSzt } from "@/lib/suzhi-data";
+import { useAuth } from "@/hooks/use-auth";
+// TODO: Fetch contacts from backend
+const contacts = [
+  { name: "Suzhi Market", suzhiId: "SZ-20000117", initials: "SM" },
+  { name: "Priya Nair", suzhiId: "SZ-10004821", initials: "PN" },
+];
 
 export const Route = createFileRoute("/send")({
   validateSearch: (search: Record<string, unknown>) => ({
