@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: suzhi-pay-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node src/server.js
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: NODE_ENV
+        value: production
+      - key: BLOCKCHAIN_PROVIDER
+        value: mock
+      # The following must be set manually in the Render Dashboard for security:
+      # - SUPABASE_URL
+      # - SUPABASE_SERVICE_ROLE_KEY
