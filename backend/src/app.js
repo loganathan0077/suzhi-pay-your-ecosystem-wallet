@@ -22,4 +22,7 @@ app.use('/api/v1/user', userRoutes);
 app.use('/api/v1/qr', qrRoutes);
 app.use('/api/v1/merchant', merchantRoutes);
 
-const errorHandler = require('./middleware/errorHandler');\napp.use(errorHandler);\n\nmodule.exports = app;
+const errorHandler = require('./middleware/errorHandler');
+app.use(errorHandler);
+
+module.exports = app;
