@@ -1,16 +1,14 @@
-const mockDatabase = require('../database/mockDb');
 
-exports.getBalance = async (req, res) => {
+const walletService = require('../services/wallet.service');
+const ApiError = require('../utils/ApiError');
+
+exports.getBalance = async (req, res, next) => {
     try {
-        const { suzhiId } = req.params;
-        const user = mockDatabase.users[suzhiId];
-
-        if (!user) {
-            return res.status(404).json({ success: false, error: "Suzhi ID not found." });
-        }
-        await new Promise(resolve => setTimeout(resolve, 500));
-        res.json({ success: true, balance: "1000" }); 
+        const balance = await walletService.getBalance(req.params.suzhiId);
+        res.json({ success: true, balance }); 
     } catch (error) {
-        res.status(500).json({ success: false, error: error.message });
+        console.error('[WALLET CONTROLLER] getBalance error:', error.message);
+        
+        next(new ApiError(error.message === 'User not found' ? 404 : 500, error.message));
     }
 };
