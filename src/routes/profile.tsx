@@ -10,7 +10,7 @@ import {
   Store,
   Wallet,
 } from "lucide-react";
-import { currentUser } from "@/lib/suzhi-data";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -38,12 +38,12 @@ function ProfilePage() {
           AM
         </span>
         <div>
-          <h1 className="font-display text-xl font-semibold">{currentUser.name}</h1>
+          <h1 className="font-display text-xl font-semibold">{user?.name}</h1>
           <p className="text-sm text-muted-foreground">
-            {currentUser.suzhiId} · {currentUser.phone}
+            {user?.suzhi_id} · {user?.phone}
           </p>
           <p className="text-xs text-muted-foreground/70">
-            Member since {currentUser.memberSince}
+            Member since {"Active"}
           </p>
         </div>
       </header>

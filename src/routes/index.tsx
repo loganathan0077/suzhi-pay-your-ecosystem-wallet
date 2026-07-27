@@ -10,7 +10,12 @@ import {
   Copy,
 } from "lucide-react";
 import { toast } from "sonner";
-import { currentUser, transactions, formatSzt } from "@/lib/suzhi-data";
+import { formatSzt } from "@/lib/suzhi-data";
+import { useAuth } from "@/hooks/use-auth";
+import { fetchApi } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,7 +53,7 @@ function Home() {
           </span>
           <div>
             <p className="text-xs text-muted-foreground">Good morning</p>
-            <p className="font-display text-base font-semibold">{currentUser.name}</p>
+            <p className="font-display text-base font-semibold">{user?.name}</p>
           </div>
         </div>
         <Link
@@ -68,17 +73,17 @@ function Home() {
             Suzhi Wallet balance
           </p>
           <p className="mt-2 font-display text-4xl font-semibold">
-            {formatSzt(currentUser.balance)}
+            {formatSzt((balanceData?.balance || 0))}
             <span className="ml-2 align-super text-base gold-text">SUZHI</span>
           </p>
           <button
             onClick={() => {
-              navigator.clipboard?.writeText(currentUser.suzhiId);
+              navigator.clipboard?.writeText(user?.suzhi_id);
               toast.success("Suzhi ID copied");
             }}
             className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/40 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            {currentUser.suzhiId}
+            {user?.suzhi_id}
             <Copy className="size-3.5" />
           </button>
         </div>
@@ -102,7 +107,7 @@ function Home() {
           <div className="flex items-center gap-3">
             <Gift className="size-5 text-accent" />
             <div>
-              <p className="text-sm font-semibold">{currentUser.rewards} reward points</p>
+              <p className="text-sm font-semibold">{0} reward points</p>
               <p className="text-xs text-muted-foreground">Redeemable across Suzhi services</p>
             </div>
           </div>
@@ -120,7 +125,7 @@ function Home() {
           </Link>
         </div>
         <ul className="space-y-2">
-          {transactions.slice(0, 4).map((tx) => (
+          {(historyData?.transactions || []).slice(0, 4).map((tx) => (
             <li
               key={tx.id}
               className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-4 py-3"

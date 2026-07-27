@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, Search } from "lucide-react";
-import { transactions, formatSzt } from "@/lib/suzhi-data";
+import { formatSzt } from "@/lib/suzhi-data";
+import { fetchApi } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/history")({
   head: () => ({
