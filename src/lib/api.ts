@@ -12,7 +12,7 @@ export class ApiError extends Error {
 }
 
 export const fetchApi = async (endpoint: string, options: RequestInit = {}) => {
-  const token = localStorage.getItem('suzhi_token');
+  const token = typeof window !== 'undefined' ? localStorage.getItem('suzhi_token') : null;
   
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
@@ -28,7 +28,7 @@ export const fetchApi = async (endpoint: string, options: RequestInit = {}) => {
   const data = await response.json();
 
   if (!response.ok) {
-    if (response.status === 401) {
+    if (response.status === 401 && typeof window !== 'undefined') {
       localStorage.removeItem('suzhi_token');
       localStorage.removeItem('suzhi_user');
       window.dispatchEvent(new Event('auth-change'));
