@@ -16,11 +16,37 @@ exports.verifyOtp = async (req, res, next) => {
         const authData = await authService.verifyOtpAndLogin(phone, otp);
         res.json({
             success: true,
+            token: authData.accessToken,
             accessToken: authData.accessToken,
             refreshToken: authData.refreshToken,
             user: {
-                suzhiId: authData.suzhiId,
-                name: authData.name
+                suzhi_id: authData.suzhiId,
+                name: authData.name,
+                phone: phone
+            }
+        });
+    } catch (err) {
+        return next(new ApiError(401, err.message));
+    }
+};
+
+exports.devLogin = async (req, res, next) => {
+    if (process.env.DEV_LOGIN_ENABLED !== 'true') {
+        return next(new ApiError(403, 'Developer Login is disabled in this environment'));
+    }
+    
+    try {
+        const phone = '+910000000000';
+        const authData = await authService.verifyOtpAndLogin(phone, '123456');
+        res.json({
+            success: true,
+            token: authData.accessToken,
+            accessToken: authData.accessToken,
+            refreshToken: authData.refreshToken,
+            user: {
+                suzhi_id: authData.suzhiId,
+                name: authData.name,
+                phone: phone
             }
         });
     } catch (err) {

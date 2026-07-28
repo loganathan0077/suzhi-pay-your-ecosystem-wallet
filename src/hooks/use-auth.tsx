@@ -14,6 +14,7 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   login: (phone: string, otp: string) => Promise<void>;
+  devLogin: () => Promise<void>;
   logout: () => void;
 }
 
@@ -63,6 +64,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const devLogin = async () => {
+    const data = await fetchApi('/auth/dev-login', {
+      method: 'POST',
+    });
+    
+    if (data.success) {
+      localStorage.setItem('suzhi_token', data.token);
+      localStorage.setItem('suzhi_user', JSON.stringify(data.user));
+      window.dispatchEvent(new Event('auth-change'));
+    } else {
+      throw new Error(data.message || 'Dev Login failed');
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('suzhi_token');
     localStorage.removeItem('suzhi_user');
@@ -70,7 +85,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, devLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );

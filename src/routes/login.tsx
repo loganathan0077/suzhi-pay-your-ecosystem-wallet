@@ -12,7 +12,7 @@ export const Route = createFileRoute('/login')({
 
 function LoginScreen() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, devLogin } = useAuth();
   
   const [step, setStep] = useState<1 | 2>(1);
   const [phone, setPhone] = useState('+919876543210');
@@ -50,6 +50,21 @@ function LoginScreen() {
     }
   };
 
+  const handleDevLogin = async () => {
+    setLoading(true);
+    try {
+      await devLogin();
+      navigate({ to: '/' });
+      toast.success("Logged in via Developer Mode");
+    } catch (error: any) {
+      toast.error(error.message || "Dev Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const isDevLoginEnabled = import.meta.env.VITE_DEV_LOGIN_ENABLED === 'true';
+
   return (
     <div className="min-h-screen bg-suzhi-950 flex flex-col items-center justify-center p-6 font-outfit text-white">
       <div className="w-full max-w-sm">
@@ -61,28 +76,40 @@ function LoginScreen() {
         <p className="text-suzhi-400 text-center mb-8">Secure Ecosystem Wallet</p>
 
         {step === 1 ? (
-          <form onSubmit={requestOtp} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-suzhi-300 mb-1">Phone Number</label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full bg-suzhi-900 border border-suzhi-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-suzhi-500 transition-colors"
-                placeholder="+91 98000 00000"
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-suzhi-500 hover:bg-suzhi-400 text-white rounded-xl py-3 font-medium flex items-center justify-center transition-colors disabled:opacity-50"
-            >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (
-                <>Continue <ArrowRight className="w-4 h-4 ml-2" /></>
-              )}
-            </button>
-          </form>
+          <div className="space-y-4">
+            <form onSubmit={requestOtp} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-suzhi-300 mb-1">Phone Number</label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full bg-suzhi-900 border border-suzhi-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-suzhi-500 transition-colors"
+                  placeholder="+91 98000 00000"
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-suzhi-500 hover:bg-suzhi-400 text-white rounded-xl py-3 font-medium flex items-center justify-center transition-colors disabled:opacity-50"
+              >
+                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (
+                  <>Continue <ArrowRight className="w-4 h-4 ml-2" /></>
+                )}
+              </button>
+            </form>
+            
+            {isDevLoginEnabled && (
+              <button
+                onClick={handleDevLogin}
+                disabled={loading}
+                className="w-full bg-suzhi-800 hover:bg-suzhi-700 text-suzhi-200 border border-suzhi-600 rounded-xl py-3 font-medium flex items-center justify-center transition-colors disabled:opacity-50 mt-4"
+              >
+                Bypass Login (Developer Mode)
+              </button>
+            )}
+          </div>
         ) : (
           <form onSubmit={verifyOtp} className="space-y-4">
             <div>

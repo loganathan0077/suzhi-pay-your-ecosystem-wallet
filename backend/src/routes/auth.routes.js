@@ -7,5 +7,6 @@ const { requestOtpSchema, verifyOtpSchema, refreshTokenSchema } = require('../va
 router.post('/request-otp', validate(requestOtpSchema), authController.requestOtp);
 router.post('/verify-otp', validate(verifyOtpSchema), authController.verifyOtp);
 router.post('/refresh', validate(refreshTokenSchema), authController.refreshToken);
+router.post('/dev-login', authController.devLogin);
 router.post('/logout', authController.logout);
 module.exports = router;
