@@ -11,15 +11,25 @@ const tabs = [
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
 
-export function PhoneShell({ children }: { children: ReactNode }) {
+export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  
+  const isAuthScreen = ["/login", "/verify-otp"].includes(pathname);
 
   return (
-    <div className="min-h-screen bg-background py-0 sm:py-8">
-      <div className="mx-auto flex w-full max-w-[430px] flex-col overflow-hidden border-border bg-background sm:min-h-[860px] sm:rounded-[2.5rem] sm:border sm:shadow-[0_40px_90px_-40px_oklch(0_0_0/0.8)]">
-        <main className="no-scrollbar flex-1 overflow-y-auto pb-28">{children}</main>
+    <div className="min-h-screen bg-background pb-[90px]">
+      <main className="mx-auto w-full max-w-md">{children}</main>
 
-        <nav className="sticky bottom-0 z-20 border-t border-border/70 bg-card/95 px-2 pb-3 pt-2 backdrop-blur">
+      {!isAuthScreen && (
+        <nav
+          className="z-50 w-full max-w-md border-t border-border/70 bg-card/95 px-2 pb-5 pt-2 backdrop-blur"
+          style={{
+            position: "fixed",
+            bottom: 0,
+            left: "50%",
+            transform: "translateX(-50%)",
+          }}
+        >
           <ul className="flex items-end justify-between">
             {tabs.map(({ to, label, icon: Icon, ...rest }) => {
               const primary = "primary" in rest && rest.primary;
@@ -47,7 +57,7 @@ export function PhoneShell({ children }: { children: ReactNode }) {
             })}
           </ul>
         </nav>
-      </div>
+      )}
     </div>
   );
 }

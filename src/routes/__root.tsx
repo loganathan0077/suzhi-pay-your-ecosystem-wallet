@@ -10,7 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { PhoneShell } from "@/components/suzhi/PhoneShell";
+import { AppLayout } from "@/components/suzhi/AppLayout";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -149,13 +149,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <PhoneShell>
+        <AppLayout>
           <RegisterPWA />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <AuthGuard>
             <Outlet />
           </AuthGuard>
-        </PhoneShell>
+        </AppLayout>
         <Toaster position="top-center" />
       </AuthProvider>
     </QueryClientProvider>
