@@ -130,6 +130,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 import { AuthProvider } from "@/hooks/use-auth";
+import { AuthGuard } from "@/components/suzhi/AuthGuard";
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
@@ -139,7 +140,9 @@ function RootComponent() {
       <AuthProvider>
         <PhoneShell>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
+          <AuthGuard>
+            <Outlet />
+          </AuthGuard>
         </PhoneShell>
         <Toaster position="top-center" />
       </AuthProvider>

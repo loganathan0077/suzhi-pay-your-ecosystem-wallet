@@ -47,12 +47,6 @@ function Home() {
   const { user, token, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!authLoading && !token) {
-      navigate({ to: '/login' });
-    }
-  }, [token, authLoading, navigate]);
-
   const { data: balanceData, isLoading: balanceLoading } = useQuery({
     queryKey: ['wallet-balance'],
     queryFn: () => fetchApi('/wallet/balance'),
