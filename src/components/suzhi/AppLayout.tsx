@@ -14,50 +14,40 @@ const tabs = [
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   
-  const isAuthScreen = ["/login", "/verify-otp"].includes(pathname);
-
   return (
     <div className="min-h-screen bg-background pb-[90px]">
       <main className="mx-auto w-full max-w-md">{children}</main>
 
-      {!isAuthScreen && (
-        <nav
-          className="z-50 w-full max-w-md border-t border-border/70 bg-card/95 px-2 pb-5 pt-2 backdrop-blur"
-          style={{
-            position: "fixed",
-            bottom: 0,
-            left: "50%",
-            transform: "translateX(-50%)",
-          }}
-        >
-          <ul className="flex items-end justify-between">
-            {tabs.map(({ to, label, icon: Icon, ...rest }) => {
-              const primary = "primary" in rest && rest.primary;
-              const active = pathname === to;
-              return (
-                <li key={to} className="flex-1">
-                  <Link
-                    to={to}
-                    className={cn(
-                      "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-medium transition-colors",
-                      active ? "text-primary" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {primary ? (
-                      <span className="glow-ring -mt-7 mb-0.5 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                        <Icon className="size-6" />
-                      </span>
-                    ) : (
-                      <Icon className="size-5" />
-                    )}
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-md border-t border-border/70 bg-card/95 px-2 pb-5 pt-2 backdrop-blur"
+      >
+        <ul className="flex items-end justify-between">
+          {tabs.map(({ to, label, icon: Icon, ...rest }) => {
+            const primary = "primary" in rest && rest.primary;
+            const active = pathname === to;
+            return (
+              <li key={to} className="flex-1">
+                <Link
+                  to={to}
+                  className={cn(
+                    "flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-medium transition-colors",
+                    active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {primary ? (
+                    <span className="glow-ring -mt-7 mb-0.5 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
+                      <Icon className="size-6" />
+                    </span>
+                  ) : (
+                    <Icon className="size-5" />
+                  )}
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }
