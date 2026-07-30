@@ -1,5 +1,4 @@
 const BlockchainProvider = require('./BlockchainProvider');
-const { getFullnodeUrl, SuiClient } = require('@mysten/sui/client');
 
 class SuiProvider extends BlockchainProvider {
     constructor() {
@@ -16,9 +15,14 @@ class SuiProvider extends BlockchainProvider {
             throw new Error('Sui Provider misconfigured: missing required environment variables.');
         }
 
-        const url = this.rpcUrl || getFullnodeUrl(this.network);
-        this.client = new SuiClient({ url });
-        console.log(`[BLOCKCHAIN] Initialized SuiClient for network: ${this.network}, coinType: ${this.coinType}`);
+        const fallbackUrl = this.network === 'testnet' ? 'https://fullnode.testnet.sui.io:443' : 'https://fullnode.mainnet.sui.io:443';
+        const baseUrl = this.rpcUrl || fallbackUrl;
+        
+        // Use dynamic import since @mysten/sui is ESM only
+        this.clientPromise = import('@mysten/sui/grpc').then(({ SuiGrpcClient }) => {
+            console.log(`[BLOCKCHAIN] Initialized SuiGrpcClient for network: ${this.network}, coinType: ${this.coinType}`);
+            return new SuiGrpcClient({ baseUrl, network: this.network });
+        });
     }
     
     async createWallet(suzhiId) {
@@ -27,13 +31,28 @@ class SuiProvider extends BlockchainProvider {
     
     async getBalance(addressOrId) {
         try {
-            const balance = await this.client.getBalance({
+            const client = await this.clientPromise;
+            const balanceResponse = await client.getBalance({
                 owner: addressOrId,
                 coinType: this.coinType,
             });
-            return balance.totalBalance;
+            
+            // In @mysten/sui v2, getBalance returns { balance: { balance: "..." } }
+            const balanceBaseUnits = balanceResponse?.balance?.balance || '0';
+            const decimals = 9; // SUZHI has 9 decimals
+            const balanceFormatted = (Number(balanceBaseUnits) / Math.pow(10, decimals)).toString();
+
+            return {
+                walletAddress: addressOrId,
+                coinType: this.coinType,
+                symbol: 'SUZHI',
+                decimals: decimals,
+                balanceBaseUnits: balanceBaseUnits,
+                balanceFormatted: balanceFormatted,
+                network: this.network
+            };
         } catch (error) {
-            console.error(`[SUI PROVIDER] Error getting balance for ${addressOrId}:`, error.message);
+            console.error('[SUI PROVIDER] Error getting balance for', addressOrId, ':', error);
             throw new Error('Failed to fetch balance from Sui network');
         }
     }
@@ -44,7 +63,8 @@ class SuiProvider extends BlockchainProvider {
     
     async getTransaction(txHash) {
         try {
-            const tx = await this.client.getTransactionBlock({
+            const client = await this.clientPromise;
+            const tx = await client.getTransactionBlock({
                 digest: txHash,
                 options: { showEffects: true, showBalanceChanges: true }
             });

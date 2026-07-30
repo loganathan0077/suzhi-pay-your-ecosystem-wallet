@@ -33,12 +33,12 @@ type Step = "amount" | "confirm" | "done";
 
 function SendPage() {
   const { user } = useAuth();
-  const { data: balanceData } = useQuery({
+  const { data: balanceData, isLoading: balanceLoading } = useQuery({
     queryKey: ['wallet-balance'],
     queryFn: () => fetchApi('/wallet/balance'),
     enabled: !!user
   });
-  const currentUser = { balance: balanceData?.balance || 0 };
+  const currentUser = { balance: Number(balanceData?.balance || 0) };
   const { to } = Route.useSearch();
   const navigate = useNavigate();
   const initial = contacts.find((c) => c.suzhiId === to) ?? contacts[0];

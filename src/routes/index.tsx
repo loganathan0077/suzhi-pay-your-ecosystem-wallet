@@ -88,11 +88,16 @@ function Home() {
       <section className="px-5">
         <div className="jade-panel relative overflow-hidden rounded-3xl border border-border/60 p-5">
           <div className="absolute -right-10 -top-14 size-44 rounded-full bg-primary/15 blur-2xl" />
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            Suzhi Wallet balance
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              Suzhi Wallet balance
+            </p>
+            <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-bold text-accent">
+              TESTNET
+            </span>
+          </div>
           <p className="mt-2 font-display text-4xl font-semibold">
-            {formatSzt((balanceData?.balance || 0))}
+            {formatSzt(Number(balanceData?.balance || 0))}
             <span className="ml-2 align-super text-base gold-text">SUZHI</span>
           </p>
           <button
