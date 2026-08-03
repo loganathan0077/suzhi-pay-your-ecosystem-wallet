@@ -149,38 +149,44 @@ function Home() {
           </Link>
         </div>
         <ul className="space-y-2">
-          {(historyData?.transactions || []).slice(0, 4).map((tx) => (
-            <li
-              key={tx.id}
-              className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-4 py-3"
-            >
-              <span
-                className={`flex size-10 items-center justify-center rounded-full ${
-                  tx.direction === "in" ? "bg-primary/15 text-primary" : "bg-secondary text-foreground"
-                }`}
-              >
-                {tx.direction === "in" ? (
-                  <ArrowDownLeft className="size-5" />
-                ) : (
-                  <ArrowUpRight className="size-5" />
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{tx.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {tx.category} · {tx.time}
-                </p>
-              </div>
-              <p
-                className={`text-sm font-semibold ${
-                  tx.direction === "in" ? "text-primary" : "text-foreground"
-                }`}
-              >
-                {tx.direction === "in" ? "+" : "−"}
-                {formatSzt(tx.amount)}
-              </p>
+          {(historyData?.transactions || []).length === 0 ? (
+            <li className="rounded-2xl border border-dashed border-border py-6 text-center text-sm text-muted-foreground">
+              No transactions yet.
             </li>
-          ))}
+          ) : (
+            (historyData?.transactions || []).slice(0, 4).map((tx) => (
+              <li
+                key={tx.id}
+                className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-4 py-3"
+              >
+                <span
+                  className={`flex size-10 items-center justify-center rounded-full ${
+                    tx.direction === "in" ? "bg-primary/15 text-primary" : "bg-secondary text-foreground"
+                  }`}
+                >
+                  {tx.direction === "in" ? (
+                    <ArrowDownLeft className="size-5" />
+                  ) : (
+                    <ArrowUpRight className="size-5" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{tx.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {tx.category} · {tx.time}
+                  </p>
+                </div>
+                <p
+                  className={`text-sm font-semibold ${
+                    tx.direction === "in" ? "text-primary" : "text-foreground"
+                  }`}
+                >
+                  {tx.direction === "in" ? "+" : "−"}
+                  {formatSzt(tx.amount)}
+                </p>
+              </li>
+            ))
+          )}
         </ul>
       </section>
 

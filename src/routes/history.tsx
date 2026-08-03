@@ -23,7 +23,7 @@ export const Route = createFileRoute("/history")({
 const filters = ["All", "Sent", "Received"] as const;
 
 function HistoryPage() {
-  const { data: historyData, isLoading } = useQuery({
+  const { data: historyData, isLoading, isError } = useQuery({
     queryKey: ['wallet-history'],
     queryFn: () => fetchApi('/wallet/history')
   });
@@ -32,6 +32,7 @@ function HistoryPage() {
   const [query, setQuery] = useState("");
 
   if (isLoading) return <div className="p-4 text-center text-suzhi-300">Loading history...</div>;
+  if (isError) return <div className="p-4 text-center text-red-500">Failed to load history.</div>;
 
   const list = transactions.filter((tx) => {
     const matchFilter =
@@ -126,7 +127,7 @@ function HistoryPage() {
         ))}
         {list.length === 0 ? (
           <li className="rounded-2xl border border-dashed border-border py-10 text-center text-sm text-muted-foreground">
-            No transactions match your search.
+            {transactions.length === 0 ? "No transactions yet." : "No transactions match your search."}
           </li>
         ) : null}
       </ul>
