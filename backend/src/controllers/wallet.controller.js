@@ -4,7 +4,10 @@ const ApiError = require('../utils/ApiError');
 
 exports.getBalance = async (req, res, next) => {
     try {
-        const suzhiId = req.params.suzhiId || 'log@suzhi';
+        const suzhiId = req.user?.suzhiId || req.params.suzhiId;
+        if (!suzhiId) {
+            throw new Error('User not authenticated');
+        }
         const balanceData = await walletService.getBalance(suzhiId);
         res.json({ success: true, balance: balanceData.balanceFormatted, details: balanceData }); 
     } catch (error) {
@@ -15,7 +18,10 @@ exports.getBalance = async (req, res, next) => {
 
 exports.getHistory = async (req, res, next) => {
     try {
-        const suzhiId = req.params.suzhiId || 'log@suzhi';
+        const suzhiId = req.user?.suzhiId || req.params.suzhiId;
+        if (!suzhiId) {
+            throw new Error('User not authenticated');
+        }
         const transactions = await transactionService.getHistory(suzhiId);
         res.json({ success: true, transactions });
     } catch (error) {

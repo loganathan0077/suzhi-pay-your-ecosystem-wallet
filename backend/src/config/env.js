@@ -8,5 +8,7 @@ module.exports = {
     GAS_CHECK_INTERVAL: parseInt(process.env.GAS_CHECK_INTERVAL || '600000', 10),
     GAS_WALLET_KEY: process.env.GAS_WALLET_KEY,
     TOKEN_RESERVE_KEY: process.env.TOKEN_RESERVE_KEY,
-    FOUNDATION_KEY: process.env.FOUNDATION_KEY
+    FOUNDATION_KEY: process.env.FOUNDATION_KEY,
+    JWT_SECRET: process.env.JWT_SECRET || 'fallback_secret_key_change_me_in_prod',
+    JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || 'fallback_refresh_key_change_me_in_prod'
 };

@@ -1,5 +1,7 @@
 const supabase = require('../database/supabaseClient');
 const { generateSuzhiId } = require('../utils/generators');
+const jwt = require('jsonwebtoken');
+const env = require('../config/env');
 
 class AuthService {
     
@@ -49,23 +51,40 @@ class AuthService {
             user = newUser;
         }
 
-        // In a real production app, generate real JWTs here using jsonwebtoken package
+        const payload = {
+            suzhiId: user.suzhi_id,
+            phone: user.phone_number
+        };
+
+        const accessToken = jwt.sign(payload, env.JWT_SECRET, { expiresIn: '1d' });
+        const refreshToken = jwt.sign(payload, env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+
         return {
             suzhiId: user.suzhi_id,
             name: user.name,
-            accessToken: 'mock_jwt_access_token',
-            refreshToken: 'mock_jwt_refresh_token'
+            accessToken,
+            refreshToken
         };
     }
 
     async refreshToken(token) {
-        if (token !== 'mock_jwt_refresh_token') {
+        try {
+            const decoded = jwt.verify(token, env.JWT_REFRESH_SECRET);
+            const payload = {
+                suzhiId: decoded.suzhiId,
+                phone: decoded.phone
+            };
+            
+            const accessToken = jwt.sign(payload, env.JWT_SECRET, { expiresIn: '1d' });
+            const refreshToken = jwt.sign(payload, env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+
+            return {
+                accessToken,
+                refreshToken
+            };
+        } catch (error) {
             throw new Error('Refresh token invalid or expired');
         }
-        return {
-            accessToken: 'mock_jwt_access_token_renewed',
-            refreshToken: 'mock_jwt_refresh_token_renewed'
-        };
     }
 
 }
