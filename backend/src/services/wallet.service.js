@@ -5,6 +5,7 @@ const blockchain = require('../blockchain');
 class WalletService {
     async getBalance(suzhiId) {
         let user = null;
+        let dbError = null;
         try {
             // First verify the user exists in Supabase and get their wallet address
             const { data, error } = await supabase
@@ -14,10 +15,12 @@ class WalletService {
                 .single();
             if (error) {
                 console.error('[WALLET SERVICE] Supabase Error:', error);
+                dbError = error.message || JSON.stringify(error);
             }
             if (!error) user = data;
         } catch (e) {
             console.warn('[WALLET SERVICE] Supabase query failed, proceeding with fallback wallet');
+            dbError = e.message;
         }
 
         let walletAddress = user?.wallet_address;
@@ -31,7 +34,7 @@ class WalletService {
         }
 
         if (!walletAddress) {
-            throw new Error(`User does not have an associated wallet address. DEBUG: isDevEnv=${isDevEnv}, DEV_LOGIN_ENABLED=${process.env.DEV_LOGIN_ENABLED}, isDevUser=${isDevUser}, userPhone=${user?.phone_number}, suzhiId=${suzhiId}`);
+            throw new Error(`User does not have an associated wallet address. DEBUG: isDevEnv=${isDevEnv}, DEV_LOGIN_ENABLED=${process.env.DEV_LOGIN_ENABLED}, isDevUser=${isDevUser}, userPhone=${user?.phone_number}, suzhiId=${suzhiId}, dbError=${dbError}`);
         }
 
         // Fetch actual on-chain balance via provider interface
