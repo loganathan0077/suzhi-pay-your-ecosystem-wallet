@@ -12,6 +12,9 @@ class WalletService {
                 .select('suzhi_id, wallet_address, phone_number')
                 .eq('suzhi_id', suzhiId)
                 .single();
+            if (error) {
+                console.error('[WALLET SERVICE] Supabase Error:', error);
+            }
             if (!error) user = data;
         } catch (e) {
             console.warn('[WALLET SERVICE] Supabase query failed, proceeding with fallback wallet');
@@ -28,7 +31,7 @@ class WalletService {
         }
 
         if (!walletAddress) {
-            throw new Error('User does not have an associated wallet address');
+            throw new Error(`User does not have an associated wallet address. DEBUG: isDevEnv=${isDevEnv}, DEV_LOGIN_ENABLED=${process.env.DEV_LOGIN_ENABLED}, isDevUser=${isDevUser}, userPhone=${user?.phone_number}, suzhiId=${suzhiId}`);
         }
 
         // Fetch actual on-chain balance via provider interface
