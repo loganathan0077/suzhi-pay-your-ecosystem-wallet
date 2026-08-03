@@ -46,9 +46,6 @@ class SuiProvider extends BlockchainProvider {
             const decimals = 9; // SUZHI has 9 decimals
             const balanceFormatted = (Number(balanceBaseUnits) / Math.pow(10, decimals)).toString();
 
-            // Temporary server-side log
-            console.log('[DEBUG SUI PROVIDER] Raw balanceResponse:', JSON.stringify(balanceResponse));
-
             return {
                 walletAddress: addressOrId,
                 coinType: this.coinType,
@@ -56,8 +53,7 @@ class SuiProvider extends BlockchainProvider {
                 decimals: decimals,
                 balanceBaseUnits: balanceBaseUnits,
                 balanceFormatted: balanceFormatted,
-                network: this.network,
-                DEBUG_RAW_RESPONSE: balanceResponse
+                network: this.network
             };
         } catch (error) {
             console.error('[SUI PROVIDER] Error getting balance for', addressOrId, ':', error);
