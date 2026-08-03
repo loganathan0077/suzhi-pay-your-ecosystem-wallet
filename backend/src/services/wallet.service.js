@@ -9,7 +9,7 @@ class WalletService {
             // First verify the user exists in Supabase and get their wallet address
             const { data, error } = await supabase
                 .from('users')
-                .select('suzhi_id, wallet_address')
+                .select('suzhi_id, wallet_address, phone_number')
                 .eq('suzhi_id', suzhiId)
                 .single();
             if (!error) user = data;
@@ -17,8 +17,19 @@ class WalletService {
             console.warn('[WALLET SERVICE] Supabase query failed, proceeding with fallback wallet');
         }
 
-        // For this phase, if the user doesn't have a wallet address in DB, use the primary testnet wallet
-        const walletAddress = user?.wallet_address || '0xf4a65be9abe10b938901109b3c3241843ffef34257ccb80208c4758c641f64cc';
+        let walletAddress = user?.wallet_address;
+
+        // Dev login explicitly maps to testnet wallet if enabled and user is the Dev account
+        const isDevEnv = process.env.DEV_LOGIN_ENABLED === 'true';
+        const isDevUser = user?.phone_number === '+910000000000'; // The known dev account phone
+        
+        if (isDevEnv && isDevUser && !walletAddress) {
+            walletAddress = '0xf4a65be9abe10b938901109b3c3241843ffef34257ccb80208c4758c641f64cc';
+        }
+
+        if (!walletAddress) {
+            throw new Error('User does not have an associated wallet address');
+        }
 
         // Fetch actual on-chain balance via provider interface
         return await blockchain.getBalance(walletAddress); 

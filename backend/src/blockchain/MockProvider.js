@@ -7,7 +7,15 @@ class MockProvider extends BlockchainProvider {
     }
     
     async getBalance(addressOrId) {
-        return "1000"; // Deterministic mock response
+        return {
+            walletAddress: addressOrId,
+            coinType: 'mock::SUZHI',
+            symbol: 'SUZHI',
+            decimals: 9,
+            balanceBaseUnits: '1000000000000',
+            balanceFormatted: '1000',
+            network: 'mock'
+        };
     }
     
     async transfer(fromId, toId, amount) {

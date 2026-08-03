@@ -37,7 +37,7 @@ class SuiProvider extends BlockchainProvider {
                 coinType: this.coinType,
             });
             
-            // In @mysten/sui v2, getBalance returns { balance: { balance: "..." } }
+            // In @mysten/sui/grpc, getBalance returns { balance: { balance: "..." } }
             const balanceBaseUnits = balanceResponse?.balance?.balance || '0';
             const decimals = 9; // SUZHI has 9 decimals
             const balanceFormatted = (Number(balanceBaseUnits) / Math.pow(10, decimals)).toString();
