@@ -5,11 +5,7 @@ import { formatSzt } from "@/lib/suzhi-data";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
 import { fetchApi } from "@/lib/api";
-// TODO: Fetch contacts from backend
-const contacts = [
-  { name: "Suzhi Market", suzhiId: "SZ-20000117", initials: "SM" },
-  { name: "Priya Nair", suzhiId: "SZ-10004821", initials: "PN" },
-];
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/send")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -20,7 +16,8 @@ export const Route = createFileRoute("/send")({
       { title: "Send SUZHI — Suzhi Pay" },
       {
         name: "description",
-        content: "Send Suzhi Token to any Suzhi ID with biometric confirmation and instant settlement.",
+        content:
+          "Send Suzhi Token to any Suzhi ID with biometric confirmation and instant settlement.",
       },
       { property: "og:title", content: "Send SUZHI — Suzhi Pay" },
       { property: "og:description", content: "Pick a contact, enter an amount, confirm. Done." },
@@ -34,21 +31,24 @@ type Step = "amount" | "confirm" | "done";
 function SendPage() {
   const { user } = useAuth();
   const { data: balanceData, isLoading: balanceLoading } = useQuery({
-    queryKey: ['wallet-balance'],
-    queryFn: () => fetchApi('/wallet/balance'),
-    enabled: !!user
+    queryKey: ["wallet-balance"],
+    queryFn: () => fetchApi("/wallet/balance"),
+    enabled: !!user,
   });
   const currentUser = { balance: Number(balanceData?.balance || 0) };
   const { to } = Route.useSearch();
   const navigate = useNavigate();
-  const initial = contacts.find((c) => c.suzhiId === to) ?? contacts[0];
-  const [recipient, setRecipient] = useState(initial);
+  const [recipientWallet, setRecipientWallet] = useState(to || "");
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [step, setStep] = useState<Step>("amount");
+  const [transferring, setTransferring] = useState(false);
+  const [txDigest, setTxDigest] = useState("");
 
   const value = Number(amount || 0);
-  const valid = value > 0 && value <= currentUser.balance;
+  // Basic Sui address length check
+  const isValidAddress = recipientWallet.length === 66 && recipientWallet.startsWith("0x");
+  const valid = value > 0 && value <= currentUser.balance && isValidAddress;
 
   const press = (key: string) => {
     if (key === "del") return setAmount((a) => a.slice(0, -1));
@@ -64,14 +64,17 @@ function SendPage() {
         </span>
         <h1 className="mt-6 font-display text-2xl font-semibold">Payment successful</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {formatSzt(value)} SUZHI sent to {recipient.name}
+          {formatSzt(value)} SUZHI sent successfully
         </p>
         <div className="mt-6 w-full rounded-2xl border border-border/60 bg-card p-4 text-left text-sm">
-          <Row label="To" value={`${recipient.name} · ${recipient.suzhiId}`} />
+          <Row
+            label="To"
+            value={`${recipientWallet.slice(0, 10)}...${recipientWallet.slice(-6)}`}
+          />
           <Row label="Amount" value={`${formatSzt(value)} SUZHI`} />
           <Row label="Network fee" value="Covered by Suzhi" />
-          <Row label="Reference" value="TX-9A24C7" />
-          <Row label="Settled in" value="1.4 seconds" />
+          <Row label="Digest" value={`${txDigest.slice(0, 8)}...`} />
+          <Row label="Settled in" value="~1 second" />
         </div>
         <button
           onClick={() => navigate({ to: "/" })}
@@ -84,26 +87,50 @@ function SendPage() {
   }
 
   if (step === "confirm") {
+    const handleTransfer = async () => {
+      setTransferring(true);
+      try {
+        const res = await fetchApi("/wallet/transfer", {
+          method: "POST",
+          body: JSON.stringify({ toAddress: recipientWallet, amount: value }),
+        });
+        setTxDigest(res.digest);
+        setStep("done");
+      } catch (err: any) {
+        toast.error(err.message || "Transfer failed");
+      } finally {
+        setTransferring(false);
+      }
+    };
+
     return (
       <div className="space-y-6 px-5 pt-7">
         <h1 className="font-display text-2xl font-semibold">Confirm payment</h1>
         <div className="jade-panel rounded-3xl border border-border/60 p-6 text-center">
           <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Paying</p>
-          <p className="mt-2 font-display text-lg font-semibold">{recipient.name}</p>
-          <p className="text-xs text-muted-foreground">{recipient.suzhiId}</p>
+          <p className="mt-2 font-display text-xs font-semibold break-all text-primary">
+            {recipientWallet}
+          </p>
           <p className="mt-5 font-display text-4xl font-semibold">
             {formatSzt(value)} <span className="text-lg gold-text">SUZHI</span>
           </p>
           {note ? <p className="mt-2 text-sm text-muted-foreground">“{note}”</p> : null}
         </div>
         <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="size-4 text-primary" /> Signed on-device · settled on Sui
+          <ShieldCheck className="size-4 text-primary" /> Signed securely · settled on Sui
         </p>
         <button
-          onClick={() => setStep("done")}
-          className="glow-ring flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-sm font-semibold text-primary-foreground"
+          disabled={transferring}
+          onClick={handleTransfer}
+          className="glow-ring flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
         >
-          <Fingerprint className="size-5" /> Hold to confirm
+          {transferring ? (
+            "Processing..."
+          ) : (
+            <>
+              <Fingerprint className="size-5" /> Tap to confirm
+            </>
+          )}
         </button>
         <button
           onClick={() => setStep("amount")}
@@ -119,27 +146,20 @@ function SendPage() {
     <div className="space-y-5 px-5 pt-7">
       <h1 className="font-display text-2xl font-semibold">Send SUZHI</h1>
 
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
-        {contacts.map((c) => (
-          <button
-            key={c.suzhiId}
-            onClick={() => setRecipient(c)}
-            className={`flex w-20 shrink-0 flex-col items-center gap-2 rounded-2xl border px-2 py-3 text-center text-[11px] transition-colors ${
-              recipient.suzhiId === c.suzhiId
-                ? "border-primary bg-primary/10 text-foreground"
-                : "border-border/60 bg-card text-muted-foreground"
-            }`}
-          >
-            <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
-              {c.initials}
-            </span>
-            <span className="truncate w-full">{c.name.split(" ")[0]}</span>
-          </button>
-        ))}
+      <div className="px-5">
+        <label className="block text-xs font-medium uppercase tracking-widest text-muted-foreground mb-2">
+          Recipient Wallet Address
+        </label>
+        <input
+          value={recipientWallet}
+          onChange={(e) => setRecipientWallet(e.target.value)}
+          placeholder="0x..."
+          className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm font-mono outline-none focus:border-primary mb-5"
+        />
       </div>
 
       <div className="rounded-3xl border border-border/60 bg-card p-6 text-center">
-        <p className="text-xs text-muted-foreground">To {recipient.suzhiId}</p>
+        <p className="text-xs text-muted-foreground">Amount to send</p>
         <p className="mt-3 font-display text-4xl font-semibold">
           {amount || "0"} <span className="text-lg gold-text">SUZHI</span>
         </p>

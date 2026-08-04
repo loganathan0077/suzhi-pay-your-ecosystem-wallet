@@ -99,10 +99,16 @@
   --sidebar-ring: oklch(0.78 0.17 158);
 
   --success: oklch(0.78 0.17 158);
-  --gradient-jade: linear-gradient(145deg, oklch(0.36 0.09 168), oklch(0.24 0.05 176) 60%, oklch(0.28 0.06 150));
+  --gradient-jade: linear-gradient(
+    145deg,
+    oklch(0.36 0.09 168),
+    oklch(0.24 0.05 176) 60%,
+    oklch(0.28 0.06 150)
+  );
   --gradient-gold: linear-gradient(120deg, oklch(0.86 0.14 92), oklch(0.78 0.16 62));
   --shadow-card: 0 18px 40px -22px oklch(0.08 0.04 170 / 0.9);
-  --shadow-glow: 0 0 0 1px oklch(0.78 0.17 158 / 0.25), 0 14px 34px -16px oklch(0.78 0.17 158 / 0.45);
+  --shadow-glow:
+    0 0 0 1px oklch(0.78 0.17 158 / 0.25), 0 14px 34px -16px oklch(0.78 0.17 158 / 0.45);
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
@@ -153,7 +159,8 @@
     border-color: var(--color-border);
   }
 
-  html, body {
+  html,
+  body {
     height: 100%;
     width: 100%;
     overflow: hidden;

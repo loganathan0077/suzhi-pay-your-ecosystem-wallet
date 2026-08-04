@@ -1,8 +1,8 @@
-import { useAuth } from '@/hooks/use-auth';
-import { useNavigate, useRouterState } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useAuth } from "@/hooks/use-auth";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
-const UNPROTECTED_ROUTES = ['/login', '/verify-otp', '/privacy', '/terms'];
+const UNPROTECTED_ROUTES = ["/login", "/verify-otp", "/privacy", "/terms"];
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { token, isLoading } = useAuth();
@@ -18,7 +18,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (mounted && !isLoading && !token && !isUnprotected) {
-      navigate({ to: '/login', replace: true });
+      navigate({ to: "/login", replace: true });
     }
   }, [isLoading, token, navigate, mounted, isUnprotected]);
 

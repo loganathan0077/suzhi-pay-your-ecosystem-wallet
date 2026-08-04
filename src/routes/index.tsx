@@ -48,19 +48,23 @@ function Home() {
   const navigate = useNavigate();
 
   const { data: balanceData, isLoading: balanceLoading } = useQuery({
-    queryKey: ['wallet-balance'],
-    queryFn: () => fetchApi('/wallet/balance'),
-    enabled: !!token
+    queryKey: ["wallet-balance"],
+    queryFn: () => fetchApi("/wallet/balance"),
+    enabled: !!token,
   });
 
   const { data: historyData, isLoading: historyLoading } = useQuery({
-    queryKey: ['wallet-history'],
-    queryFn: () => fetchApi('/wallet/history'),
-    enabled: !!token
+    queryKey: ["wallet-history"],
+    queryFn: () => fetchApi("/wallet/history"),
+    enabled: !!token,
   });
 
   if (authLoading || balanceLoading || historyLoading) {
-    return <div className="flex h-full min-h-screen items-center justify-center text-suzhi-300">Loading wallet...</div>;
+    return (
+      <div className="flex h-full min-h-screen items-center justify-center text-suzhi-300">
+        Loading wallet...
+      </div>
+    );
   }
 
   return (
@@ -161,7 +165,9 @@ function Home() {
               >
                 <span
                   className={`flex size-10 items-center justify-center rounded-full ${
-                    tx.direction === "in" ? "bg-primary/15 text-primary" : "bg-secondary text-foreground"
+                    tx.direction === "in"
+                      ? "bg-primary/15 text-primary"
+                      : "bg-secondary text-foreground"
                   }`}
                 >
                   {tx.direction === "in" ? (

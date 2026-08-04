@@ -4,6 +4,8 @@ import { Copy, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { QrCode } from "@/components/suzhi/QrCode";
 import { useAuth } from "@/hooks/use-auth";
+import { useQuery } from "@tanstack/react-query";
+import { fetchApi } from "@/lib/api";
 
 export const Route = createFileRoute("/qr")({
   head: () => ({
@@ -22,7 +24,14 @@ export const Route = createFileRoute("/qr")({
 
 function MyQrPage() {
   const { user } = useAuth();
-  const currentUser = { suzhiId: user?.suzhi_id || 'SZ-00000000', name: user?.name || 'User' };
+  const { data: balanceData } = useQuery({
+    queryKey: ["wallet-balance"],
+    queryFn: () => fetchApi("/wallet/balance"),
+    enabled: !!user,
+  });
+
+  const walletAddress = balanceData?.details?.walletAddress || "Loading...";
+  const currentUser = { suzhiId: user?.suzhi_id || "SZ-00000000", name: user?.name || "User" };
   const [amount, setAmount] = useState("");
 
   return (
@@ -37,10 +46,12 @@ function MyQrPage() {
       <section className="px-5">
         <div className="jade-panel rounded-3xl border border-border/60 p-6 text-center">
           <div className="mx-auto w-fit rounded-3xl bg-card p-5 text-foreground">
-            <QrCode value={`${currentUser.suzhiId}:${amount || "open"}`} size={216} />
+            {/* Just render the wallet address for now, since we don't have a QR library setup in this environment yet. 
+                Wait, QrCode component exists! Let's use it. */}
+            <QrCode value={walletAddress} size={216} />
           </div>
           <p className="mt-5 font-display text-lg font-semibold">{currentUser.name}</p>
-          <p className="text-sm text-muted-foreground">{currentUser.suzhiId}</p>
+          <p className="text-xs text-muted-foreground mt-2 break-all">{walletAddress}</p>
           {amount ? (
             <p className="mt-2 text-sm font-semibold gold-text">Requesting {amount} SUZHI</p>
           ) : null}
@@ -61,12 +72,12 @@ function MyQrPage() {
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={() => {
-              navigator.clipboard?.writeText(currentUser.suzhiId);
-              toast.success("Suzhi ID copied");
+              navigator.clipboard?.writeText(walletAddress);
+              toast.success("Wallet Address copied");
             }}
             className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-card px-4 py-3 text-sm font-semibold"
           >
-            <Copy className="size-4" /> Copy ID
+            <Copy className="size-4" /> Copy Address
           </button>
           <button
             onClick={() => toast.success("QR shared with your contacts")}

@@ -20,7 +20,8 @@ export const Route = createFileRoute("/merchant")({
       { title: "Merchant Wallet — Suzhi Pay" },
       {
         name: "description",
-        content: "Static and dynamic QR, daily sales, settlements and refunds for Suzhi businesses.",
+        content:
+          "Static and dynamic QR, daily sales, settlements and refunds for Suzhi businesses.",
       },
       { property: "og:title", content: "Merchant Wallet — Suzhi Pay" },
       { property: "og:description", content: "Accept SUZHI and track sales in real time." },
@@ -104,15 +105,7 @@ function MerchantPage() {
   );
 }
 
-function Stat({
-  label,
-  value,
-  highlight,
-}: {
-  label: string;
-  value: string;
-  highlight?: boolean;
-}) {
+function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div
       className={`rounded-2xl border p-4 ${

@@ -13,16 +13,14 @@ const tabs = [
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  
+
   return (
     <div className="flex h-[100dvh] flex-col bg-background overflow-hidden">
       <main className="no-scrollbar flex-1 overflow-y-auto pb-[90px] w-full max-w-md mx-auto">
         {children}
       </main>
 
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-md border-t border-border/70 bg-card/95 px-2 pb-5 pt-2 backdrop-blur"
-      >
+      <nav className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-md border-t border-border/70 bg-card/95 px-2 pb-5 pt-2 backdrop-blur">
         <ul className="flex items-end justify-between">
           {tabs.map(({ to, label, icon: Icon, ...rest }) => {
             const primary = "primary" in rest && rest.primary;

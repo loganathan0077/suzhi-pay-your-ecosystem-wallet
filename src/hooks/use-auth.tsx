@@ -1,7 +1,6 @@
-
-import { useState, useEffect, createContext, useContext } from 'react';
-import { fetchApi } from '@/lib/api';
-import { useNavigate } from '@tanstack/react-router';
+import { useState, useEffect, createContext, useContext } from "react";
+import { fetchApi } from "@/lib/api";
+import { useNavigate } from "@tanstack/react-router";
 
 export interface User {
   suzhi_id: string;
@@ -27,9 +26,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const loadAuth = () => {
-      const storedToken = localStorage.getItem('suzhi_token');
-      const storedUser = localStorage.getItem('suzhi_user');
-      
+      const storedToken = localStorage.getItem("suzhi_token");
+      const storedUser = localStorage.getItem("suzhi_user");
+
       if (storedToken && storedUser) {
         setToken(storedToken);
         try {
@@ -45,43 +44,43 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     loadAuth();
-    window.addEventListener('auth-change', loadAuth);
-    return () => window.removeEventListener('auth-change', loadAuth);
+    window.addEventListener("auth-change", loadAuth);
+    return () => window.removeEventListener("auth-change", loadAuth);
   }, []);
 
   const login = async (phone: string, otp: string) => {
-    const data = await fetchApi('/auth/verify-otp', {
-      method: 'POST',
-      body: JSON.stringify({ phone, otp })
+    const data = await fetchApi("/auth/verify-otp", {
+      method: "POST",
+      body: JSON.stringify({ phone, otp }),
     });
-    
+
     if (data.success) {
-      localStorage.setItem('suzhi_token', data.token);
-      localStorage.setItem('suzhi_user', JSON.stringify(data.user));
-      window.dispatchEvent(new Event('auth-change'));
+      localStorage.setItem("suzhi_token", data.token);
+      localStorage.setItem("suzhi_user", JSON.stringify(data.user));
+      window.dispatchEvent(new Event("auth-change"));
     } else {
-      throw new Error(data.message || 'Login failed');
+      throw new Error(data.message || "Login failed");
     }
   };
 
   const devLogin = async () => {
-    const data = await fetchApi('/auth/dev-login', {
-      method: 'POST',
+    const data = await fetchApi("/auth/dev-login", {
+      method: "POST",
     });
-    
+
     if (data.success) {
-      localStorage.setItem('suzhi_token', data.token);
-      localStorage.setItem('suzhi_user', JSON.stringify(data.user));
-      window.dispatchEvent(new Event('auth-change'));
+      localStorage.setItem("suzhi_token", data.token);
+      localStorage.setItem("suzhi_user", JSON.stringify(data.user));
+      window.dispatchEvent(new Event("auth-change"));
     } else {
-      throw new Error(data.message || 'Dev Login failed');
+      throw new Error(data.message || "Dev Login failed");
     }
   };
 
   const logout = () => {
-    localStorage.removeItem('suzhi_token');
-    localStorage.removeItem('suzhi_user');
-    window.dispatchEvent(new Event('auth-change'));
+    localStorage.removeItem("suzhi_token");
+    localStorage.removeItem("suzhi_user");
+    window.dispatchEvent(new Event("auth-change"));
   };
 
   return (

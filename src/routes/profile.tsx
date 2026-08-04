@@ -43,9 +43,7 @@ function ProfilePage() {
           <p className="text-sm text-muted-foreground">
             {user?.suzhi_id} · {user?.phone}
           </p>
-          <p className="text-xs text-muted-foreground/70">
-            Member since {"Active"}
-          </p>
+          <p className="text-xs text-muted-foreground/70">Member since {"Active"}</p>
         </div>
       </header>
 
@@ -90,7 +88,11 @@ function ProfilePage() {
             <p className="text-xs text-muted-foreground">Sales, QR and settlements</p>
           </div>
         </Link>
-        <Item icon={Wallet} label="Ecosystem services" hint="Market, Transport, Health, Education" />
+        <Item
+          icon={Wallet}
+          label="Ecosystem services"
+          hint="Market, Transport, Health, Education"
+        />
         <Item icon={LifeBuoy} label="Help & fraud reporting" hint="24/7 Suzhi support" />
       </section>
 

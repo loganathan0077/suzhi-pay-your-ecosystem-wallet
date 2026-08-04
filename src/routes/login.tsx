@@ -1,30 +1,29 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { fetchApi } from "@/lib/api";
+import { Shield, ArrowRight, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
-import { useAuth } from '@/hooks/use-auth';
-import { fetchApi } from '@/lib/api';
-import { Shield, ArrowRight, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
-
-export const Route = createFileRoute('/login')({
+export const Route = createFileRoute("/login")({
   component: LoginScreen,
 });
 
 function LoginScreen() {
   const navigate = useNavigate();
   const { login, devLogin } = useAuth();
-  
+
   const [step, setStep] = useState<1 | 2>(1);
-  const [phone, setPhone] = useState('+919876543210');
-  const [otp, setOtp] = useState('123456');
+  const [phone, setPhone] = useState("+919876543210");
+  const [otp, setOtp] = useState("123456");
   const [loading, setLoading] = useState(false);
 
   const requestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await fetchApi('/auth/request-otp', {
-        method: 'POST',
+      await fetchApi("/auth/request-otp", {
+        method: "POST",
         body: JSON.stringify({ phone }),
       });
       setStep(2);
@@ -41,7 +40,7 @@ function LoginScreen() {
     setLoading(true);
     try {
       await login(phone, otp);
-      navigate({ to: '/' });
+      navigate({ to: "/" });
       toast.success("Logged in securely");
     } catch (error: any) {
       toast.error(error.message || "Invalid OTP");
@@ -54,7 +53,7 @@ function LoginScreen() {
     setLoading(true);
     try {
       await devLogin();
-      navigate({ to: '/' });
+      navigate({ to: "/" });
       toast.success("Logged in via Developer Mode");
     } catch (error: any) {
       toast.error(error.message || "Dev Login failed");
@@ -63,7 +62,7 @@ function LoginScreen() {
     }
   };
 
-  const isDevLoginEnabled = import.meta.env.VITE_DEV_LOGIN_ENABLED === 'true';
+  const isDevLoginEnabled = import.meta.env.VITE_DEV_LOGIN_ENABLED === "true";
 
   return (
     <div className="min-h-screen bg-suzhi-950 flex flex-col items-center justify-center p-6 font-outfit text-white">
@@ -71,7 +70,7 @@ function LoginScreen() {
         <div className="flex items-center justify-center w-16 h-16 rounded-full bg-suzhi-800/50 mb-8 mx-auto border border-suzhi-700">
           <Shield className="w-8 h-8 text-suzhi-400" />
         </div>
-        
+
         <h1 className="text-3xl font-bold text-center mb-2">Suzhi Pay</h1>
         <p className="text-suzhi-400 text-center mb-8">Secure Ecosystem Wallet</p>
 
@@ -79,7 +78,9 @@ function LoginScreen() {
           <div className="space-y-4">
             <form onSubmit={requestOtp} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-suzhi-300 mb-1">Phone Number</label>
+                <label className="block text-sm font-medium text-suzhi-300 mb-1">
+                  Phone Number
+                </label>
                 <input
                   type="tel"
                   value={phone}
@@ -94,12 +95,16 @@ function LoginScreen() {
                 disabled={loading}
                 className="w-full bg-suzhi-500 hover:bg-suzhi-400 text-white rounded-xl py-3 font-medium flex items-center justify-center transition-colors disabled:opacity-50"
               >
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : (
-                  <>Continue <ArrowRight className="w-4 h-4 ml-2" /></>
+                {loading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <>
+                    Continue <ArrowRight className="w-4 h-4 ml-2" />
+                  </>
                 )}
               </button>
             </form>
-            
+
             {isDevLoginEnabled && (
               <button
                 onClick={handleDevLogin}
@@ -113,7 +118,9 @@ function LoginScreen() {
         ) : (
           <form onSubmit={verifyOtp} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-suzhi-300 mb-1">Enter 6-Digit OTP</label>
+              <label className="block text-sm font-medium text-suzhi-300 mb-1">
+                Enter 6-Digit OTP
+              </label>
               <input
                 type="text"
                 value={otp}

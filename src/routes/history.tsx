@@ -23,9 +23,13 @@ export const Route = createFileRoute("/history")({
 const filters = ["All", "Sent", "Received"] as const;
 
 function HistoryPage() {
-  const { data: historyData, isLoading, isError } = useQuery({
-    queryKey: ['wallet-history'],
-    queryFn: () => fetchApi('/wallet/history')
+  const {
+    data: historyData,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["wallet-history"],
+    queryFn: () => fetchApi("/wallet/history"),
   });
   const transactions = historyData?.transactions || [];
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
@@ -48,16 +52,16 @@ function HistoryPage() {
     return matchFilter && matchQuery;
   });
 
-  const spent = transactions
-    .filter((t) => t.direction === "out")
-    .reduce((s, t) => s + t.amount, 0);
+  const spent = transactions.filter((t) => t.direction === "out").reduce((s, t) => s + t.amount, 0);
 
   return (
     <div className="space-y-5 px-5 pt-7">
       <h1 className="font-display text-2xl font-semibold">Transactions</h1>
 
       <div className="jade-panel rounded-3xl border border-border/60 p-4">
-        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Spent this month</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+          Spent this month
+        </p>
         <p className="mt-1 font-display text-2xl font-semibold">
           {formatSzt(spent)} <span className="text-sm gold-text">SUZHI</span>
         </p>
@@ -97,7 +101,9 @@ function HistoryPage() {
           >
             <span
               className={`flex size-10 items-center justify-center rounded-full ${
-                tx.direction === "in" ? "bg-primary/15 text-primary" : "bg-secondary text-foreground"
+                tx.direction === "in"
+                  ? "bg-primary/15 text-primary"
+                  : "bg-secondary text-foreground"
               }`}
             >
               {tx.direction === "in" ? (
@@ -127,7 +133,9 @@ function HistoryPage() {
         ))}
         {list.length === 0 ? (
           <li className="rounded-2xl border border-dashed border-border py-10 text-center text-sm text-muted-foreground">
-            {transactions.length === 0 ? "No transactions yet." : "No transactions match your search."}
+            {transactions.length === 0
+              ? "No transactions yet."
+              : "No transactions match your search."}
           </li>
         ) : null}
       </ul>

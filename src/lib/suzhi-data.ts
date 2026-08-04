@@ -1,4 +1,3 @@
-
 export type TxDirection = "in" | "out";
 
 export interface Transaction {
