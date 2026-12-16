@@ -30,3 +30,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local encrypted wallet backups
+backend/backups/
+
+# Move build and publication artifacts
+contracts/suzhi_coin/publish_payload.json
+contracts/suzhi_coin/build/
+backend/.env
