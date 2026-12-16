@@ -92,3 +92,24 @@ To restore custodial wallets, the following Supabase tables and columns are requ
 - [ ] `node backend/scripts/verify_wallet_integrity.js` exits with code `0` and all checks `PASS`.
 - [ ] Latest Supabase backup is verified and stored off-site.
 - [ ] `ENCRYPTION_KEY` is backed up offline in at least two secure locations.
+
+---
+
+## 9. Local Encrypted Wallet Backup & Verification
+
+### Create an Encrypted Backup
+```bash
+cd backend
+BACKUP_PASSWORD="<strong-separate-password>" node scripts/backup_wallets.js
+```
+- Exports `suzhi_id`, `wallet_address`, `encrypted_private_key`, and `encryption_version` from `public.users`.
+- **Important:** Both `BACKUP_PASSWORD` (to decrypt the `.enc` backup file) and the original `ENCRYPTION_KEY` (to decrypt the inner `encrypted_private_key` records) are required for recovery.
+- Encrypts the payload using `scrypt` (`N=16384, r=8, p=1`) + `AES-256-GCM` with a random 16-byte salt and 12-byte IV.
+- Writes to `backend/backups/wallets-backup-<timestamp>.enc` (excluded from Git via `.gitignore`).
+
+### Verify an Encrypted Backup
+```bash
+cd backend
+BACKUP_PASSWORD="<strong-separate-password>" node scripts/verify_wallet_backup.js backups/wallets-backup-<timestamp>.enc
+```
+- Decrypts the backup file in memory, decrypts each `encrypted_private_key` using `ENCRYPTION_KEY`, and verifies that the derived Sui address matches `wallet_address`.

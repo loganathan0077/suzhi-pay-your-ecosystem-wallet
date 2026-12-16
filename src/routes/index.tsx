@@ -47,10 +47,15 @@ function Home() {
   const { user, token, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
 
-  const { data: balanceData, isLoading: balanceLoading } = useQuery({
-    queryKey: ["wallet-balance"],
+  const {
+    data: balanceData,
+    isLoading: balanceLoading,
+    isError: balanceError,
+  } = useQuery({
+    queryKey: ["wallet-balance", user?.suzhi_id],
     queryFn: () => fetchApi("/wallet/balance"),
     enabled: !!token,
+    refetchOnMount: "always",
   });
 
   const { data: historyData, isLoading: historyLoading } = useQuery({
@@ -101,8 +106,14 @@ function Home() {
             </span>
           </div>
           <p className="mt-2 font-display text-4xl font-semibold">
-            {formatSzt(Number(balanceData?.balance || 0))}
-            <span className="ml-2 align-super text-base gold-text">SUZHI</span>
+            {balanceError ? (
+              <span className="text-base text-destructive">Unable to load balance</span>
+            ) : (
+              <>
+                {formatSzt(Number(balanceData?.balance ?? 0))}
+                <span className="ml-2 align-super text-base gold-text">SUZHI</span>
+              </>
+            )}
           </p>
           <button
             onClick={() => {

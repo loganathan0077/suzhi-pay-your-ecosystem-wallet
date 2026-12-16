@@ -43,7 +43,26 @@ class WalletService {
     return await blockchain.getBalance(walletAddress);
   }
 
+  parseAmountToBaseUnits(amountFormatted) {
+    const str = String(amountFormatted ?? "").trim();
+    if (!/^\d+(\.\d{1,9})?$/.test(str)) {
+      throw new Error("Invalid transfer amount: must be a positive number with at most 9 decimals");
+    }
+    const [whole, frac = ""] = str.split(".");
+    const baseUnits = BigInt(whole + frac.padEnd(9, "0"));
+    if (baseUnits <= 0n) {
+      throw new Error("Invalid transfer amount: must be greater than zero");
+    }
+    return baseUnits;
+  }
+
   async transfer(senderSuzhiId, receiverWalletAddress, amountFormatted) {
+    if (!/^0x[0-9a-fA-F]{64}$/.test(String(receiverWalletAddress || ""))) {
+      throw new Error("Invalid recipient Sui wallet address");
+    }
+
+    const amountBaseUnits = this.parseAmountToBaseUnits(amountFormatted);
+
     // 1. Fetch sender's encrypted private key and wallet address
     const { data: sender, error } = await supabase
       .from("users")
@@ -59,6 +78,10 @@ class WalletService {
       throw new Error("Sender does not have a valid Sui wallet setup");
     }
 
+    if (sender.wallet_address.toLowerCase() === receiverWalletAddress.toLowerCase()) {
+      throw new Error("Cannot transfer to your own wallet address");
+    }
+
     // 2. Decrypt private key
     let privateKeyString;
     try {
@@ -67,11 +90,7 @@ class WalletService {
       throw new Error("Failed to decrypt wallet private key");
     }
 
-    // 3. Convert amount to base units
-    const decimals = 9; // SUZHI decimals
-    const amountBaseUnits = BigInt(Math.floor(Number(amountFormatted) * Math.pow(10, decimals)));
-
-    // 4. Execute blockchain transfer
+    // 3. Execute blockchain transfer
     let digest;
     try {
       digest = await blockchain.transfer(privateKeyString, receiverWalletAddress, amountBaseUnits);

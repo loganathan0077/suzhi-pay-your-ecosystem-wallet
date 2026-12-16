@@ -72,24 +72,32 @@ class SuiProvider extends BlockchainProvider {
       const { Ed25519Keypair } = require("@mysten/sui/keypairs/ed25519");
 
       const keypair = Ed25519Keypair.fromSecretKey(fromPrivateKeyString);
+      const senderAddress = keypair.getPublicKey().toSuiAddress();
       const client = await this.clientPromise;
 
-      const coinsRes = await client.getCoins({
-        owner: keypair.getPublicKey().toSuiAddress(),
+      const coinsRes = await client.listCoins({
+        owner: senderAddress,
         coinType: this.coinType,
       });
+      const coins = coinsRes?.objects || coinsRes?.data || [];
 
-      if (coinsRes.data.length === 0) {
+      if (coins.length === 0) {
         throw new Error("No SUZHI coins found in sender wallet");
       }
 
+      const totalBalance = coins.reduce((acc, c) => acc + BigInt(c.balance || 0), 0n);
+      if (totalBalance < BigInt(amountBaseUnits)) {
+        throw new Error("Insufficient SUZHI balance");
+      }
+
       const tx = new Transaction();
+      tx.setSender(senderAddress);
       const amountStr = amountBaseUnits.toString();
 
-      let primaryCoin = tx.object(coinsRes.data[0].coinObjectId);
+      const primaryCoin = tx.object(coins[0].objectId || coins[0].coinObjectId);
 
-      if (coinsRes.data.length > 1) {
-        const restCoins = coinsRes.data.slice(1).map((c) => tx.object(c.coinObjectId));
+      if (coins.length > 1) {
+        const restCoins = coins.slice(1).map((c) => tx.object(c.objectId || c.coinObjectId));
         tx.mergeCoins(primaryCoin, restCoins);
       }
 
@@ -99,14 +107,33 @@ class SuiProvider extends BlockchainProvider {
       const result = await client.signAndExecuteTransaction({
         signer: keypair,
         transaction: tx,
-        options: {
-          showEffects: true,
-        },
+        include: { effects: true },
       });
 
-      return result.digest;
+      if (result.$kind === "FailedTransaction") {
+        throw new Error(result.FailedTransaction?.effects?.status?.error || "Transaction failed");
+      }
+      if (result.$kind !== "Transaction" || !result.Transaction?.digest) {
+        throw new Error("Unexpected transaction execution response");
+      }
+
+      const digest = result.Transaction.digest;
+      await client.waitForTransaction({ digest });
+      const confirmed = await client.getTransaction({
+        digest,
+        include: { effects: true },
+      });
+
+      if (
+        confirmed.$kind !== "Transaction" ||
+        confirmed.Transaction?.effects?.status?.success !== true
+      ) {
+        throw new Error(`Transaction ${digest} did not succeed on-chain`);
+      }
+
+      return digest;
     } catch (error) {
-      console.error("[SUI PROVIDER] Error during transfer:", error);
+      console.error("[SUI PROVIDER] Error during transfer:", error.message);
       throw new Error(`Transfer failed: ${error.message}`);
     }
   }
