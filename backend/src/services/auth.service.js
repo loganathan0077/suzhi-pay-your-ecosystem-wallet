@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const env = require("../config/env");
 const { Ed25519Keypair } = require("@mysten/sui/keypairs/ed25519");
 const cryptoUtils = require("../utils/crypto");
+const { getEquivalentPhoneFormats } = require("../utils/phone");
 
 class AuthService {
   async verifyOtpAndLogin(phone, otp) {
@@ -155,54 +156,25 @@ class AuthService {
         throw err;
       }
 
-      const { data: phoneUser, error: phoneErr } = await supabase
+      const candidates = getEquivalentPhoneFormats(phoneNumber);
+      const { data: phoneMatches, error: phoneErr } = await supabase
         .from("users")
         .select("*")
-        .eq("phone_number", phoneNumber)
-        .maybeSingle();
+        .in("phone_number", candidates);
       if (phoneErr) throw new Error("Database Error");
 
-      if (phoneUser) {
-        user = phoneUser;
+      if (phoneMatches && phoneMatches.length > 1) {
+        const err = new Error("Multiple accounts match this phone number");
+        err.statusCode = 409;
+        throw err;
+      }
+
+      if (phoneMatches && phoneMatches.length === 1) {
+        user = phoneMatches[0];
       } else {
-        const newSuzhiId = generateSuzhiId();
-        const keypair = new Ed25519Keypair();
-        const walletAddress = keypair.getPublicKey().toSuiAddress();
-        const encryptedPrivateKey = cryptoUtils.encrypt(keypair.getSecretKey());
-
-        const { data: newUser, error: insertError } = await supabase
-          .from("users")
-          .insert([
-            {
-              suzhi_id: newSuzhiId,
-              phone_number: phoneNumber,
-              name: "New User",
-              wallet_address: walletAddress,
-              encrypted_private_key: encryptedPrivateKey,
-              wallet_status: "active",
-              firebase_uid: signInProvider === "google.com" ? null : uid,
-              google_uid: signInProvider === "google.com" ? uid : null,
-            },
-          ])
-          .select()
-          .single();
-
-        if (insertError) {
-          if (insertError.code === "23505") {
-            const { data: raced } = await supabase
-              .from("users")
-              .select("*")
-              .eq("phone_number", phoneNumber)
-              .maybeSingle();
-            if (!raced) throw new Error("Failed to resolve concurrent registration");
-            user = raced;
-          } else {
-            throw new Error("Failed to create user account");
-          }
-        } else {
-          await supabase.from("user_settings").insert([{ suzhi_id: newSuzhiId }]);
-          user = newUser;
-        }
+        const err = new Error("No existing Suzhi account found for this phone number");
+        err.statusCode = 404;
+        throw err;
       }
     }
 

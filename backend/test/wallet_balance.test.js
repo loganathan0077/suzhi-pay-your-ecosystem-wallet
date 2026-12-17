@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const walletService = require("../src/services/wallet.service");
+const walletController = require("../src/controllers/wallet.controller");
 const supabase = require("../src/database/supabaseClient");
 const blockchain = require("../src/blockchain");
 
@@ -48,5 +49,36 @@ test("walletService.getBalance always uses user's own wallet_address even for +9
     supabase.from = origFrom;
     blockchain.getBalance = origGetBalance;
     process.env.DEV_LOGIN_ENABLED = prevDev;
+  }
+});
+
+test("walletController.getBalance rejects mismatched JWT and param suzhiId with 403", async () => {
+  let capturedErr = null;
+  await walletController.getBalance(
+    { user: { suzhiId: "user451467@suzhi" }, params: { suzhiId: "user614392@suzhi" } },
+    {},
+    (err) => {
+      capturedErr = err;
+    }
+  );
+  assert.ok(capturedErr);
+  assert.equal(capturedErr.statusCode, 403);
+});
+
+test("walletController.getBalance succeeds when JWT and param suzhiId match", async () => {
+  const origGetBalance = walletService.getBalance;
+  walletService.getBalance = async (id) => ({ balanceFormatted: id === "user614392@suzhi" ? "0" : "999" });
+
+  let jsonPayload = null;
+  try {
+    await walletController.getBalance(
+      { user: { suzhiId: "user614392@suzhi" }, params: { suzhiId: "user614392@suzhi" } },
+      { json: (p) => { jsonPayload = p; } },
+      (err) => { if (err) throw err; }
+    );
+    assert.equal(jsonPayload.success, true);
+    assert.equal(jsonPayload.balance, "0");
+  } finally {
+    walletService.getBalance = origGetBalance;
   }
 });

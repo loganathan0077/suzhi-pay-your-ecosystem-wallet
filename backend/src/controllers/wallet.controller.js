@@ -4,11 +4,14 @@ const ApiError = require("../utils/ApiError");
 
 exports.getBalance = async (req, res, next) => {
   try {
-    const suzhiId = req.user?.suzhiId || req.params.suzhiId;
-    if (!suzhiId) {
-      throw new Error("User not authenticated");
+    const authSuzhiId = req.user?.suzhiId;
+    if (!authSuzhiId) {
+      return next(new ApiError(401, "User not authenticated"));
     }
-    const balanceData = await walletService.getBalance(suzhiId);
+    if (req.params.suzhiId && req.params.suzhiId !== authSuzhiId) {
+      return next(new ApiError(403, "Forbidden: Suzhi ID mismatch"));
+    }
+    const balanceData = await walletService.getBalance(authSuzhiId);
     res.json({ success: true, balance: balanceData.balanceFormatted, details: balanceData });
   } catch (error) {
     console.error("[WALLET CONTROLLER] getBalance error:", error.message);
