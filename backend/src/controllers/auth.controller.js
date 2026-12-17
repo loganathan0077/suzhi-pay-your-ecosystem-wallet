@@ -25,7 +25,9 @@ exports.verifyOtp = async (req, res, next) => {
         suzhi_id: authData.suzhiId,
         name: authData.name,
         phone: phone,
+        wallet_status: authData.walletStatus,
       },
+      walletStatus: authData.walletStatus,
     });
   } catch (err) {
     return next(new ApiError(401, err.message));
@@ -49,7 +51,9 @@ exports.devLogin = async (req, res, next) => {
         suzhi_id: authData.suzhiId,
         name: authData.name,
         phone: phone,
+        wallet_status: authData.walletStatus,
       },
+      walletStatus: authData.walletStatus,
     });
   } catch (err) {
     return next(new ApiError(401, err.message));
@@ -74,6 +78,37 @@ exports.refreshToken = async (req, res, next) => {
     return res
       .status(401)
       .json({ success: false, errorCode: "UNAUTHORIZED", message: err.message });
+  }
+};
+
+exports.firebaseLogin = async (req, res, next) => {
+  try {
+    const authData = await authService.loginWithFirebase(req.firebaseUser);
+    res.json({
+      success: true,
+      token: authData.accessToken,
+      accessToken: authData.accessToken,
+      refreshToken: authData.refreshToken,
+      walletStatus: authData.walletStatus,
+      user: {
+        suzhi_id: authData.suzhiId,
+        name: authData.name,
+        wallet_status: authData.walletStatus,
+      },
+    });
+  } catch (err) {
+    next(new ApiError(err.statusCode || 401, err.message));
+  }
+};
+
+exports.linkGoogle = async (req, res, next) => {
+  try {
+    const suzhiId = req.user?.suzhiId;
+    if (!suzhiId) return next(new ApiError(401, "Unauthorized"));
+    const user = await authService.linkGoogleAccount(suzhiId, req.firebaseUser);
+    res.json({ success: true, user });
+  } catch (err) {
+    next(new ApiError(err.statusCode || 400, err.message));
   }
 };
 
