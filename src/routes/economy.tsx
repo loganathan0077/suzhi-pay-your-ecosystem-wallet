@@ -18,6 +18,8 @@ import {
   AlertTriangle,
   Search,
   Download,
+  Menu,
+  X,
 } from "lucide-react";
 
 export const Route = createFileRoute("/economy")({
@@ -39,10 +41,12 @@ const NAV_ITEMS = [
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-2xl border border-indigo-500/20 bg-indigo-950/60 p-4">
+    <div className="min-w-0 rounded-2xl border border-indigo-500/20 bg-indigo-950/60 p-4">
       <p className="text-xs uppercase tracking-wider text-indigo-300/80">{label}</p>
-      <p className="mt-2 font-display text-2xl font-semibold text-white">{value}</p>
-      {sub && <p className="mt-1 text-xs text-indigo-300/70">{sub}</p>}
+      <p className="mt-2 break-words font-display text-xl font-semibold text-white sm:text-2xl">
+        {value}
+      </p>
+      {sub && <p className="mt-1 break-all text-xs text-indigo-300/70">{sub}</p>}
     </div>
   );
 }
@@ -84,6 +88,7 @@ function exportTransactionsCsv(rows: any[]) {
 function EconomyDashboardPage() {
   const { token } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Wallet Management state
   const [walletSearch, setWalletSearch] = useState("");
@@ -189,15 +194,62 @@ function EconomyDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 md:flex">
-      <aside className="border-b border-indigo-500/20 bg-indigo-950/40 p-4 md:w-64 md:border-b-0 md:border-r">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 md:flex">
+      {/* Mobile Header + Hamburger */}
+      <div className="flex items-center justify-between border-b border-indigo-500/20 bg-indigo-950/60 px-4 py-3 md:hidden">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-indigo-400">
+            Suzhi Foundation
+          </p>
+          <h1 className="font-display text-base font-bold text-white">SUZHI Economy</h1>
+        </div>
+        <button
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          aria-label="Toggle navigation"
+          className="rounded-xl border border-indigo-500/30 bg-indigo-900/40 p-2 text-indigo-100"
+        >
+          {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="border-b border-indigo-500/20 bg-indigo-950/95 p-3 md:hidden">
+          <nav className="grid grid-cols-1 gap-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const selected = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${
+                    selected
+                      ? "bg-indigo-600 text-white"
+                      : "text-indigo-200/80 hover:bg-indigo-900/40 hover:text-white"
+                  }`}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      )}
+
+      {/* Desktop / Tablet Sidebar */}
+      <aside className="hidden border-r border-indigo-500/20 bg-indigo-950/40 p-4 md:block md:w-64 md:shrink-0">
         <div className="mb-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
             Suzhi Foundation
           </p>
           <h1 className="font-display text-lg font-bold text-white">SUZHI Economy</h1>
         </div>
-        <nav className="flex gap-1 overflow-x-auto md:flex-col">
+        <nav className="flex flex-col gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const selected = activeTab === item.id;
@@ -205,13 +257,13 @@ function EconomyDashboardPage() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
                   selected
                     ? "bg-indigo-600 text-white"
                     : "text-indigo-200/70 hover:bg-indigo-900/40 hover:text-white"
                 }`}
               >
-                <Icon className="size-4" />
+                <Icon className="size-4 shrink-0" />
                 <span>{item.label}</span>
               </button>
             );
@@ -219,7 +271,7 @@ function EconomyDashboardPage() {
         </nav>
       </aside>
 
-      <main className="flex-1 p-5 md:p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 md:p-8">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-white">

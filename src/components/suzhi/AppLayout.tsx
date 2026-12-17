@@ -14,6 +14,10 @@ const tabs = [
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  if (pathname.startsWith("/economy")) {
+    return <div className="min-h-[100dvh] w-full overflow-x-hidden bg-slate-950">{children}</div>;
+  }
+
   return (
     <div className="flex h-[100dvh] flex-col bg-background overflow-hidden">
       <main className="no-scrollbar flex-1 overflow-y-auto pb-[90px] w-full max-w-md mx-auto">
