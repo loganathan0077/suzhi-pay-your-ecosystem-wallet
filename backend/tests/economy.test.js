@@ -574,3 +574,32 @@ describe("Economy Phase 5: Merchants, Treasury & Reports", () => {
     assert.equal(res.lowGasWarning, true);
   });
 });
+
+const { isOriginAllowed } = require("../src/middleware/security.middleware");
+
+describe("Phase 10: Production CORS Hardening", () => {
+  let savedNodeEnv;
+  beforeEach(() => {
+    savedNodeEnv = process.env.NODE_ENV;
+  });
+  afterEach(() => {
+    process.env.NODE_ENV = savedNodeEnv;
+  });
+
+  it("allows the production Vercel origin in production", () => {
+    process.env.NODE_ENV = "production";
+    assert.equal(isOriginAllowed("https://suzhi-pay-your-ecosystem-wallet.vercel.app"), true);
+  });
+
+  it("rejects localhost and unexpected origins in production", () => {
+    process.env.NODE_ENV = "production";
+    assert.equal(isOriginAllowed("http://localhost:3000"), false);
+    assert.equal(isOriginAllowed("https://evil.example.com"), false);
+  });
+
+  it("allows localhost origins only in non-production", () => {
+    process.env.NODE_ENV = "development";
+    assert.equal(isOriginAllowed("http://localhost:3000"), true);
+    assert.equal(isOriginAllowed("https://evil.example.com"), false);
+  });
+});
