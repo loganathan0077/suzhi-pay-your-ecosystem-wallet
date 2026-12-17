@@ -21,6 +21,27 @@ class UserService {
     };
   }
 
+  async updateProfile(suzhiId, name) {
+    const { data: user, error } = await supabase
+      .from("users")
+      .update({ name })
+      .eq("suzhi_id", suzhiId)
+      .select()
+      .single();
+
+    if (error || !user) throw new Error("User not found");
+
+    return {
+      name: user.name,
+      suzhiId: user.suzhi_id,
+      status: "Verified",
+      photoUrl:
+        user.photo_url ||
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=1E3A8A&color=fff`,
+      unreadNotifications: 2,
+    };
+  }
+
   async getSettings(suzhiId) {
     const { data: user, error: userError } = await supabase
       .from("users")

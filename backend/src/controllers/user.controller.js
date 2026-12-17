@@ -12,6 +12,33 @@ exports.getProfile = async (req, res, next) => {
   }
 };
 
+exports.updateProfile = async (req, res, next) => {
+  try {
+    const { suzhiId } = req.params;
+    if (!req.user || req.user.suzhiId !== suzhiId) {
+      return next(new ApiError(403, "Forbidden: Cannot update another user's profile"));
+    }
+
+    const rawName = req.body?.name;
+    if (typeof rawName !== "string") {
+      return next(new ApiError(400, "Invalid name: must be a string"));
+    }
+    const trimmedName = rawName.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 80) {
+      return next(new ApiError(400, "Name must be between 2 and 80 characters"));
+    }
+
+    const profile = await userService.updateProfile(suzhiId, trimmedName);
+    res.json({ success: true, profile });
+  } catch (err) {
+    if (err.message === "User not found") {
+      return next(new ApiError(404, err.message));
+    }
+    console.error("[USER CONTROLLER] updateProfile error:", err.message);
+    next(new ApiError(500, err.message));
+  }
+};
+
 exports.getNotifications = async (req, res, next) => {
   try {
     const notifications = await notificationService.getNotifications(req.params.suzhiId);
