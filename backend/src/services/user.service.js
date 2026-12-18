@@ -1,4 +1,5 @@
 const supabase = require("../database/supabaseClient");
+const notificationService = require("./notification.service");
 
 class UserService {
   async getProfile(suzhiId) {
@@ -10,14 +11,20 @@ class UserService {
 
     if (error || !user) throw new Error("User not found");
 
+    const notifications = await notificationService.getNotifications(suzhiId);
+    const unreadNotifications = Array.isArray(notifications)
+      ? notifications.filter((n) => !n.isRead && !n.read).length
+      : 0;
+
     return {
       name: user.name,
       suzhiId: user.suzhi_id,
+      walletAddress: user.wallet_address,
       status: "Verified", // Placeholder for verification status
       photoUrl:
         user.photo_url ||
         `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=1E3A8A&color=fff`,
-      unreadNotifications: 2,
+      unreadNotifications,
     };
   }
 
