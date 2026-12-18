@@ -64,4 +64,31 @@ void main() {
     expect(find.text('SUZHI Token (9 decimals)'), findsOneWidget);
     expect(find.text('0 SUZHI'), findsOneWidget);
   });
+
+  testWidgets('WalletInfoScreen hides wallet and balance on identity mismatch',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          suzhiIdProvider.overrideWith((ref) async => 'user451467@suzhi'),
+          profileProvider.overrideWith(
+            (ref) async => UserProfile(
+              name: 'New User',
+              suzhiId: 'user614392@suzhi',
+              photoUrl: '',
+              unreadNotifications: 0,
+              walletAddress: '0x84ab235e9c5e9d52c97da09f6608ac4d5f1a0cb08401c2dd000972ca101f9072',
+            ),
+          ),
+          balanceProvider.overrideWith((ref) async => '0'),
+        ],
+        child: const MaterialApp(home: WalletInfoScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Identity mismatch — please sign in again.'), findsOneWidget);
+    expect(find.text('0x84ab...9072'), findsNothing);
+  });
 }

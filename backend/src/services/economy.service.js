@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const supabase = require("../database/supabaseClient");
-const { SuiGrpcClient } = require("@mysten/sui/grpc");
+const { getSuiGrpcClient } = require("../blockchain/sui.client");
 const { Transaction } = require("@mysten/sui/transactions");
 const { Ed25519Keypair } = require("@mysten/sui/keypairs/ed25519");
 const cryptoUtils = require("../utils/crypto");
@@ -26,7 +26,7 @@ class EconomyService {
     const merchantRegistryId = process.env.MERCHANT_REGISTRY_ID || null;
     const operationalWallet = process.env.DEVELOPER_WALLET_ADDRESS || DEFAULT_DEV_WALLET;
 
-    const client = options.client || new SuiGrpcClient({ network, baseUrl });
+    const client = options.client || (await getSuiGrpcClient());
 
     let blockchainConnected = false;
     let totalSupply = null;
@@ -145,7 +145,7 @@ class EconomyService {
     const network = process.env.SUI_NETWORK || "testnet";
     const baseUrl = process.env.SUI_RPC_URL || "https://fullnode.testnet.sui.io:443";
     const coinType = process.env.SUZHI_COIN_TYPE || null;
-    const client = options.client || new SuiGrpcClient({ network, baseUrl });
+    const client = options.client || (await getSuiGrpcClient());
 
     const wallets = await Promise.all(
       (users || []).map(async (u) => {
@@ -355,7 +355,7 @@ class EconomyService {
     const treasuryId = process.env.TREASURY_OBJECT_ID;
     const adminCapId = process.env.ADMIN_CAP_ID || DEFAULT_ADMIN_CAP_ID;
     const developerWallet = process.env.DEVELOPER_WALLET_ADDRESS || DEFAULT_DEV_WALLET;
-    const client = options.client || new SuiGrpcClient({ network, baseUrl });
+    const client = options.client || (await getSuiGrpcClient());
 
     const [adminCapRes, treasuryRes, suiBal] = await Promise.all([
       client.getObject({ objectId: adminCapId, include: { owner: true } }),
@@ -729,7 +729,7 @@ class EconomyService {
     const network = process.env.SUI_NETWORK || "testnet";
     const baseUrl = process.env.SUI_RPC_URL || "https://fullnode.testnet.sui.io:443";
     const merchantRegistryId = process.env.MERCHANT_REGISTRY_ID || null;
-    const client = options.client || new SuiGrpcClient({ network, baseUrl });
+    const client = options.client || (await getSuiGrpcClient());
     const db = options.db || supabase;
 
     let registryConnected = false;
